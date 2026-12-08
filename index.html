@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>Miro Local VertX — Quadro branco infinito</title>
-<script>document.documentElement.dataset.theme = "light"; /* visual padrão igual ao Miro: claro; o botão de tema no topo troca para escuro */</script>
+<link rel="icon" type="image/png" href="./assets/logo-vx-simbolo.png" />
+<title>VertX Board — Quadro branco infinito</title>
+<script>document.documentElement.dataset.theme = "light"; /* visual padrão: claro; o botão de tema no topo troca para escuro */</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=Lora:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
@@ -15,17 +15,17 @@
      Tema claro/escuro escolhido pelo usuário (botão Tema no topo); vale para o fundo
      do quadro E para toda a interface. Sem escolha, segue o sistema. */
   :root{
-    /* Visual igual ao Miro: azul #4262ff, tinta #050038, chrome branco flutuante sobre canvas cinza claro com grade de linhas */
+    /* Visual VertX: roxo #6a0dad, rosa #ea59dc, tinta #050038, chrome branco flutuante sobre canvas cinza claro com grade de linhas */
     --vx-purple:#6a0dad; --vx-pink:#ea59dc; --vx-black:#090909;
     --vx-grad:linear-gradient(120deg, #6a0dad 0%, #a02fc0 55%, #ea59dc 130%);
-    --blue:#4262ff; --blue-dark:#2d4bdb; --ink:#050038; --ink-2:#696680;
+    --blue:#6a0dad; --blue-dark:#5708a8; --ink:#050038; --ink-2:#696680;
     --chrome:#ffffff; --chrome-2:#f1f1f4; --line:#e4e4ea; --shadow:0 6px 24px rgba(5,0,56,.12), 0 1px 4px rgba(5,0,56,.07);
     --canvas-bg:#f5f5f5; --dot:#dedee6; --surface:#ffffff;
     --radius:12px; color-scheme:light;
     --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   :root[data-theme="dark"]{
-    --blue:#7b8cff; --blue-dark:#9aa8ff; --ink:#f2f2f7; --ink-2:#a5a3b8;
+    --blue:#a55eea; --blue-dark:#c08cff; --ink:#f2f2f7; --ink-2:#a5a3b8;
     --chrome:#1e1e28; --chrome-2:#2a2a38; --line:#3a3a4c;
     --shadow:0 10px 30px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.45);
     --canvas-bg:#12121a; --dot:#2c2c3c; --surface:#23232f;
@@ -58,8 +58,8 @@
   .miro-pill-right{flex:none;}
   .brand{display:flex; align-items:center; gap:7px; white-space:nowrap; flex:none; padding:0 2px;}
   .miro-word{font-size:24px; font-weight:800; letter-spacing:-.045em; color:var(--ink); line-height:1;}
-  .brand .vx-chip{display:grid; place-items:center; background:var(--vx-black); border-radius:8px; padding:4px 7px; flex:none;}
-  .brand .vx-chip img{height:15px; width:auto; display:block;}
+  .brand .vx-chip{display:grid; place-items:center; background:var(--vx-black); border-radius:8px; padding:4px 10px; flex:none;}
+  .brand .vx-chip img{height:30px; width:auto; display:block;}
   .board-name{
     border:1px solid transparent; background:transparent; color:var(--ink); font:inherit; font-weight:600; font-size:14.5px;
     padding:6px 8px; border-radius:8px; min-width:90px; max-width:280px; width:210px; height:38px;
@@ -103,7 +103,7 @@
     .miro-word{font-size:20px;}
     .brand .vx-chip{display:none;}
     /* no celular a pílula da direita fica só com o botão azul; o resto está no menu ⋮, na paleta Ctrl+K e na barra esquerda */
-    #presentBtn, #exportBtn, #themeBtn, .miro-avatar, #templatesBtn{display:none;}
+    #presentBtn, #exportBtn, #themeBtn, #onlineCluster, #templatesBtn{display:none;}
     .board-name{flex:1 1 64px; width:auto; min-width:30px; max-width:110px; font-size:13.5px;}
     .top-actions #pngBtn .lbl{display:none;} .top-actions #pngBtn{padding:0 12px;}
   }
@@ -230,10 +230,10 @@
     max-height:calc(100% - 150px);
   }
   .ai-spark{
-    width:48px; height:48px; min-height:48px; border:1px solid rgba(5,0,56,.08); border-radius:12px; background:#ffd02f; color:#050038;
+    width:48px; height:48px; min-height:48px; border:1px solid rgba(106,13,173,.25); border-radius:12px; background:var(--vx-grad); color:#fff;
     box-shadow:var(--shadow); display:grid; place-items:center; flex:none;
   }
-  .ai-spark:hover{background:#ffda47;}
+  .ai-spark:hover{filter:brightness(1.12);}
   .ai-spark svg{width:24px; height:24px;}
   .toolbar{
     background:var(--chrome); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
@@ -494,6 +494,65 @@
   .home-pill.active{background:var(--vx-grad); border-color:transparent; color:#fff;}
   .home-pill .n{opacity:.7; font-size:11px; margin-left:4px;}
   .home-card .meta .space-chip{display:inline-block; margin-top:4px; font-size:10.5px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; color:var(--blue); background:var(--chrome-2); border:1px solid var(--line); border-radius:999px; padding:2px 8px;}
+  /* ---------- Home estilo dashboard (sidebar + saudação + recentes) ---------- */
+  .home-layout{max-width:1180px; display:flex; align-items:stretch; gap:0; padding:0;}
+  .home-side{width:236px; flex:none; position:sticky; top:0; height:100dvh; overflow:auto; padding:20px 14px; border-right:1px solid var(--line); background:var(--chrome);}
+  .home-side-brand{display:flex; align-items:center; gap:10px; margin-bottom:18px;}
+  .home-side-brand b{font-size:16px; letter-spacing:-.01em;}
+  .home-nav{display:flex; flex-direction:column; gap:2px;}
+  .home-nav button{display:flex; align-items:center; gap:9px; width:100%; text-align:left; border:none; background:transparent; color:var(--ink); border-radius:9px; padding:9px 11px; font-size:14px; font-weight:600; cursor:pointer;}
+  .home-nav button:hover{background:var(--chrome-2);}
+  .home-nav button.active{background:color-mix(in srgb, var(--vx-purple) 14%, transparent); color:var(--blue); font-weight:800;}
+  .home-side-sec{font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); margin:20px 4px 8px;}
+  .home-side-spaces{display:flex; flex-direction:column; gap:2px;}
+  .home-side-spaces button{display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; border:none; background:transparent; color:var(--ink-2); border-radius:9px; padding:8px 11px; font-size:13.5px; font-weight:600; cursor:pointer;}
+  .home-side-spaces button:hover{background:var(--chrome-2); color:var(--ink);}
+  .home-side-spaces button.active{background:color-mix(in srgb, var(--vx-purple) 14%, transparent); color:var(--blue); font-weight:800;}
+  .home-side-spaces .n{font-size:11px; opacity:.7;}
+  .home-side-account{margin-top:22px; border-top:1px solid var(--line); padding-top:14px; display:flex; align-items:center; gap:10px;}
+  .home-side-account .acc-av{width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; font-size:14px; flex:none; background:var(--vx-grad);}
+  .home-side-account .acc-nm{flex:1; min-width:0;}
+  .home-side-account .acc-nm b{display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .home-side-account .acc-nm span{font-size:11.5px; color:var(--ink-2);}
+  .home-side-account .acc-nm button{border:none; background:none; color:var(--blue); font-size:11.5px; font-weight:800; padding:0; cursor:pointer; text-align:left;}
+  .home-main{flex:1; min-width:0; padding:22px 26px calc(40px + var(--bottom-pad));}
+  .home-head h1{font-size:28px;}
+  .home-head .home-sub{width:100%; margin:2px 0 14px; color:var(--ink-2); font-size:15px;}
+  .home-start .home-card{min-height:118px;}
+  .home-start .start-ic{font-size:26px; padding:14px 14px 0;}
+  .home-start .meta b{font-size:14.5px;}
+  .home-start .meta span{display:block; font-size:12px; color:var(--ink-2); line-height:1.4; margin-top:2px;}
+  .home-card .card-acts{position:absolute; top:8px; right:8px; display:flex; gap:4px; opacity:0; transition:.15s;}
+  .home-card:hover .card-acts, .home-card:focus-within .card-acts{opacity:1;}
+  .home-card .card-acts button{width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:var(--chrome); color:var(--ink); font-size:14px; display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow);}
+  .home-card .card-acts button.fav-on{color:#f59f00; border-color:#f59f00;}
+  .home-card .card-acts button.armed{background:#e03131; border-color:#e03131; color:#fff;}
+  .home-card .home-rename{width:100%; border:1.5px solid var(--blue); border-radius:8px; background:var(--chrome); color:var(--ink); font:inherit; font-size:14.5px; font-weight:800; padding:4px 6px; outline:none;}
+  .home-empty{border:1.5px dashed var(--line); border-radius:16px; padding:26px; text-align:center; color:var(--ink-2); font-size:14px;}
+  .home-card{position:relative;}
+  /* ---------- Presença: cluster no topo + painel ---------- */
+  .online-cluster{display:flex; align-items:center; cursor:pointer; flex:none; margin-left:2px;}
+  .online-cluster .oc{width:28px; height:28px; min-height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; border:2px solid var(--chrome); margin-left:-7px; box-shadow:0 1px 4px rgba(0,0,0,.2);}
+  .online-cluster .oc:first-child{margin-left:0;}
+  .online-cluster .oc.more{background:var(--chrome-2); color:var(--ink);}
+  .presence-person{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:10px;}
+  .presence-person:hover{background:var(--chrome-2);}
+  .presence-person .pp-av{width:32px; height:32px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:800; font-size:13px; flex:none;}
+  .presence-person .pp-nm{flex:1; min-width:0; font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .presence-person .pp-tag{font-size:11px; font-weight:800; color:var(--ink-2);}
+  .presence-person .pp-dot{width:9px; height:9px; border-radius:50%; background:#2f9e44; flex:none; box-shadow:0 0 0 2.5px rgba(47,158,68,.25);}
+  .presence-foot{padding:0 12px 14px;}
+  .presence-access{font-size:12.5px; line-height:1.5; color:var(--ink-2); background:var(--chrome-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px;}
+  .presence-access b{color:var(--ink);}
+  @media (max-width:760px){
+    .home-layout{flex-direction:column;}
+    .home-side{position:static; width:auto; height:auto; border-right:none; border-bottom:1px solid var(--line); padding:14px;}
+    .home-nav{flex-direction:row; flex-wrap:wrap;}
+    .home-nav button{width:auto;}
+    .home-side-spaces{flex-direction:row; flex-wrap:wrap;}
+    .home-side-spaces button{width:auto;}
+    .home-main{padding:14px;}
+  }
   .obj-doc .body{background:var(--surface); border:1.5px solid #c9c8d8; border-radius:10px; box-shadow:0 6px 18px rgba(5,0,56,.14); overflow:hidden; display:flex; flex-direction:column;}
   :root[data-theme="dark"] .obj-doc .body{border-color:#4a3a75;}
   .obj-doc .doc-head{flex:none; font-size:10px; font-weight:800; letter-spacing:.08em; color:#fff; background:var(--blue); padding:5px 12px;}
@@ -587,7 +646,7 @@
 <header class="topbar">
   <div class="miro-pill miro-pill-left">
     <button class="tbtn icon-only" id="homeBtn" title="Início — todos os quadros" aria-label="Início"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand"><span class="miro-word">miro</span><span class="vx-chip"><img src="data:image/png;base64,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" alt="VertX Mídia" /></span></div>
+    <div class="brand"><span class="vx-chip"><img src="./assets/logo-vx-midia.png" alt="VertX Mídia" /></span></div>
     <input class="board-name" id="boardName" value="Brainstorm — VertX" aria-label="Nome do quadro" />
     <button class="tbtn icon-only" id="boardMenuBtn" title="Opções do quadro" aria-label="Opções do quadro"><svg class="ic sm" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
     <button class="tbtn icon-only" id="exportBtn" title="Exportar quadro (.json)"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
@@ -603,7 +662,7 @@
     <input type="file" id="importFile" accept=".json,application/json" hidden />
     <input type="file" id="imageFile" accept="image/*" hidden />
     <button class="tbtn icon-only" id="themeBtn" title="Alternar o tema do fundo do quadro e da interface: claro ou escuro"><span id="themeIcon" aria-hidden="true"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><span class="lbl" id="themeLbl">Escuro</span></button>
-    <span class="miro-avatar" title="Caio — VertX Mídia" aria-hidden="true">C</span>
+    <span id="onlineCluster" class="online-cluster" title="Quem está neste quadro" aria-label="Quem está neste quadro"></span>
     <button class="tbtn primary" id="pngBtn" title="Baixar PNG do quadro"><span class="lbl">Baixar PNG</span></button>
   </div>
   <div class="board-menu" id="boardMenu">
@@ -867,6 +926,16 @@
     <header>Comentários <button data-close-panel="commentsPanel" aria-label="Fechar">✕</button></header>
     <div class="list" id="commentsList"></div>
   </aside>
+  <!-- Quem está aqui / acesso -->
+  <aside class="side-panel" id="presencePanel">
+    <header>Quem está aqui <button data-close-panel="presencePanel" aria-label="Fechar">✕</button></header>
+    <div class="list" id="presenceList"></div>
+    <div class="presence-foot">
+      <div class="presence-access">Acesso é pelo <b>link</b>: qualquer pessoa com o link deste quadro entra e pode editar — não há login nem convite por e-mail. O nome que cada um digitou ao entrar identifica o cursor dele ao vivo.</div>
+      <button class="big-btn" id="copyBoardLink">🔗 Copiar link do quadro</button>
+      <button class="big-btn" id="changeMyName">✏️ Trocar meu nome</button>
+    </div>
+  </aside>
   <!-- Outline / layers panel -->
   <aside class="side-panel" id="outlinePanel" style="right:auto; left:66px;">
     <header>Estrutura do quadro <button data-close-panel="outlinePanel" aria-label="Fechar">✕</button></header>
@@ -875,21 +944,37 @@
 
   <!-- Home: dashboard de quadros -->
   <div class="home-overlay" id="homeOverlay">
-    <div class="home-inner">
-      <div class="home-head">
-        <span class="logo-chip" style="display:grid;place-items:center;background:var(--vx-black);border-radius:999px;padding:6px 14px 6px 11px;"><img src="data:image/png;base64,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" alt="VX Mídia" style="height:26px;width:auto;display:block;" /></span>
-        <h1>Início</h1>
-        <input id="homeSearch" placeholder="Buscar quadros…" aria-label="Buscar quadros" />
-        <button class="tbtn primary" id="homeNew">+ Novo quadro</button>
-        <button class="tbtn" id="homeClose">Voltar ao quadro</button>
-        <p>Seus quadros ficam nesta sessão do navegador. Para guardar de verdade, abra o quadro e use Exportar (.json) — Importar traz de volta como quadro novo.</p>
-      </div>
-      <p class="home-ws">Workspace <b>VertX Mídia</b> · Time: Caio (proprietário) e Bruno · Os quadros são organizados por <b>Spaces</b> (áreas) — use o filtro abaixo ou o seletor de Space no menu ⋮ do quadro atual.</p>
-      <div class="home-pills" id="homeSpaces"></div>
-      <div class="home-sec">Quadros recentes</div>
-      <div class="home-grid" id="homeGrid"></div>
-      <div class="home-sec">Começar de um modelo</div>
-      <div class="home-grid" id="homeTplGrid"></div>
+    <div class="home-inner home-layout">
+      <aside class="home-side">
+        <div class="home-side-brand">
+          <span class="logo-chip" style="display:grid;place-items:center;background:var(--vx-black);border-radius:12px;padding:5px 8px;"><img src="./assets/logo-vx-simbolo.png" alt="VX Mídia" style="height:28px;width:auto;display:block;" /></span>
+          <b>VertX Board</b>
+        </div>
+        <nav class="home-nav">
+          <button data-home-view="inicio" class="active">🏠 Página inicial</button>
+          <button data-home-view="favoritos">⭐ Favorito</button>
+          <button data-home-view="procurar">🗂️ Procurar</button>
+          <button id="homeNavSearch">🔍 Pesquisar</button>
+        </nav>
+        <div class="home-side-sec">Espaços</div>
+        <div class="home-side-spaces" id="homeSideSpaces"></div>
+        <div class="home-side-account" id="homeAccount"></div>
+      </aside>
+      <main class="home-main">
+        <div class="home-head">
+          <h1 id="homeGreeting">Vamos lá, Caio!</h1>
+          <p class="home-sub">O que vamos criar hoje?</p>
+          <input id="homeSearch" placeholder="Buscar quadros…" aria-label="Buscar quadros" />
+          <button class="tbtn primary" id="homeNew">+ Novo quadro</button>
+          <button class="tbtn" id="homeClose">Voltar ao quadro</button>
+        </div>
+        <p class="home-ws">Workspace <b>VertX Mídia</b> · Time: Caio (proprietário) e Bruno · Sem limite de quadros, sem upgrade — tudo incluído.</p>
+        <div class="home-sec">Comece algo novo</div>
+        <div class="home-grid home-start" id="homeStartGrid"></div>
+        <div class="home-sec" id="homeRecentTitle">Confira os mais recentes</div>
+        <div class="home-grid" id="homeGrid"></div>
+        <div class="home-empty" id="homeEmpty" style="display:none"></div>
+      </main>
     </div>
   </div>
 
@@ -905,7 +990,7 @@
   <div class="modal">
     <button class="x" data-close="tplOverlay" aria-label="Fechar"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <h2>Templates</h2>
-    <p class="sub">Biblioteca por área, como no Miro: estratégia, marketing, gestão, projetos, processos, produto, reuniões, design, comercial e RH. Clique para inserir no centro da sua tela — depois é só preencher.</p>
+    <p class="sub">Biblioteca por área, como no VertX Board: estratégia, marketing, gestão, projetos, processos, produto, reuniões, design, comercial e RH. Clique para inserir no centro da sua tela — depois é só preencher.</p>
     <div class="tpl-chips" id="tplChips">
       <button class="tpl-chip active" data-catfilter="all">Todos</button>
       <button class="tpl-chip" data-catfilter="estrategia">Estratégia</button>
@@ -928,7 +1013,7 @@
       <button class="tpl" data-cat="estrategia" data-tpl="swot"><span class="emoji">🎯</span><b>Matriz SWOT</b><span>Forças, Fraquezas, Oportunidades e Ameaças.</span></button>
       <button class="tpl" data-cat="marketing" data-tpl="journey"><span class="emoji">🗺️</span><b>Jornada do cliente</b><span>Etapas da descoberta à recompra, estilo funil VertX.</span></button>
       <button class="tpl" data-cat="projetos" data-tpl="week"><span class="emoji">🗓️</span><b>Planner semanal</b><span>Segunda a sábado para planejar conteúdo e tarefas.</span></button>
-      <button class="tpl" data-cat="gestao" data-tpl="orgchart"><span class="emoji">🏢</span><b>Organograma</b><span>Hierarquia ligada por conectores, estilo Miro.</span></button>
+      <button class="tpl" data-cat="gestao" data-tpl="orgchart"><span class="emoji">🏢</span><b>Organograma</b><span>Hierarquia ligada por conectores, estilo VertX.</span></button>
       <button class="tpl" data-cat="projetos" data-tpl="timeline"><span class="emoji">📅</span><b>Linha do tempo</b><span>Marcos em sequência sobre um eixo, com cards.</span></button>
       <button class="tpl" data-cat="marketing" data-tpl="empathy"><span class="emoji">💬</span><b>Mapa de empatia</b><span>Pensa · Sente · Fala · Faz, em torno do cliente.</span></button>
       <button class="tpl" data-cat="projetos" data-tpl="tabletpl"><span class="emoji">📊</span><b>Tabela de tarefas</b><span>Tabela editável com responsável e prazo.</span></button>
@@ -959,8 +1044,8 @@
 <div class="overlay" id="helpOverlay">
   <div class="modal">
     <button class="x" data-close="helpOverlay" aria-label="Fechar"><svg class="ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    <h2>Como usar o Miro Local</h2>
-    <p class="sub">Clone local do Miro — <b>sem login e sem planos</b>: canvas infinito, post-its, formas (12 tipos), texto, tabela editável, cards, frames, conectores reta/cotovelo/curva, caneta, comentários, votação por pontos, timer, minimapa e apresentação por frames. Tudo no navegador. <b>Vários quadros</b>: no menu <b>⋮</b> do topo — a lista troca de quadro, e lá dá para criar, duplicar e excluir (×, clique duas vezes); renomear é no campo ao lado da logo. <b>Apresentar</b> transforma cada frame num slide (setas navegam). <b>Comentários</b> no topo lista todos e leva até cada um. <b>⋮ Opções</b>: grade pontos/linhas/nenhuma, estrutura (camadas) e votação. Selecione 2+ itens para <b>alinhar</b>; cadeado <b>bloqueia</b> um item; <b>B</b> deixa o texto em negrito. <b>Fonte:</b> selecione um post-it, texto, forma ou card e use a barra que aparece no topo — o botão de cor do <b>Texto</b> abre o <b>painel de cores</b> (cores da marca VertX, cores padrão, cores personalizadas e opacidade) e muda a cor da letra; o menu muda a <b>fonte</b> (Sans, Manuscrita, Serifada, Mono, Arredondada) e o número/A−/A+ muda o <b>tamanho</b>; o botão de cor do Fundo abre o mesmo painel e muda só a cor de fundo/preenchimento. <b>Ligações:</b> botão <b>Ligar elementos</b> no topo ou tecla <b>L</b> — clique num elemento e depois em outro; escolha <b>Reta, Cotovelo ou Curva</b> no painel; a linha fica presa e acompanha ao mover. <b>Ramificações e pontos fixos:</b> o botão <b>＋ Ramificação</b> cria a linha <b>curva flexível por padrão, presa ao lado em que nasceu</b> — ela não muda de ponto sozinha; ao lado do botão você troca o estilo (curva/reta/cotovelo) e desliga o ponto fixo, se quiser. Com a <b>linha selecionada</b>, arraste as <b>bolinhas das pontas</b> para prender a linha em outro lado, outro elemento ou um ponto livre do quadro, arraste a <b>bolinha rosa</b> para entortar a curva, e use <b>Ponto: fixo/automático</b> e <b>Reta/Cotovelo/Curva</b> na barra para mudar uma linha que já existe. Com 2 itens selecionados, o botão <b>Ligar os 2 selecionados</b> faz o mesmo. <b>Bolinhas azuis:</b> ao selecionar um elemento, aparecem 4 bolinhas nas bordas (cima, baixo, esquerda, direita) — <b>clique</b> numa bolinha para ligar automaticamente no elemento que estiver alinhado a 90° naquela direção ou, se não houver nenhum, criar um elemento novo ali já ligado; <b>arraste</b> a bolinha para puxar a ligação do próprio elemento até outro item ou até um ponto vazio (cria um novo ali). Guardar: <b>Exportar</b> (.json do quadro atual), <b>Importar</b> (entra como quadro novo) e <b>PNG</b>. <b>Organização:</b> a tela <b>Início</b> organiza os quadros por <b>Spaces</b> (Projetos, Estratégia, Marketing, Operações, Comercial, Produto, Pessoal) — o seletor de Space no menu ⋮ move o quadro atual de área. <b>Formatos estruturados</b> na barra esquerda: <b>Doc</b> (documento editável), <b>Kanban</b> (colunas com cards que se movem com ‹ ›), <b>Timeline</b> (marcos no tempo), <b>Mapa mental</b> (e o botão <b>＋ Ramificação</b> cresce qualquer nó), <b>Link</b> (cartão com URL que abre o site) e <b>Tabela</b>. <b>Grupos:</b> selecione 2+ itens e use <b>Agrupar</b> (Ctrl+G) — mover um move todos. <b>Reações:</b> com 1 item selecionado, 👍 ❤️ 💡 ❓ ficam marcados nele. <b>Facilitação (menu ⋮):</b> <b>Modo privado</b> oculta os textos até revelar, <b>Talktrack</b> guarda a explicação que aparece na apresentação, <b>Versões</b> salva e restaura cópias do quadro, <b>Acesso e papéis</b> pré-visualiza como Comentador ou Visualizador (a edição trava de verdade) e o <b>Assistente local</b> resume o quadro num Doc e organiza/agrupa os post-its. <b>Paleta de comandos:</b> Ctrl+K abre tudo isso pelo teclado. <b>Templates</b> agora são 30, filtrados por área (Estratégia, Marketing, Gestão, Projetos, Processos, Produto, Reuniões, Design, Comercial, RH).</p>
+    <h2>Como usar o VertX Board</h2>
+    <p class="sub">Quadro branco da VertX — <b>sem login e sem planos</b>: canvas infinito, post-its, formas (12 tipos), texto, tabela editável, cards, frames, conectores reta/cotovelo/curva, caneta, comentários, votação por pontos, timer, minimapa e apresentação por frames. Tudo salvo na nuvem e ao vivo com seu time. <b>Vários quadros</b>: no menu <b>⋮</b> do topo — a lista troca de quadro, e lá dá para criar, duplicar e excluir (×, clique duas vezes); renomear é no campo ao lado da logo. <b>Apresentar</b> transforma cada frame num slide (setas navegam). <b>Comentários</b> no topo lista todos e leva até cada um. <b>⋮ Opções</b>: grade pontos/linhas/nenhuma, estrutura (camadas) e votação. Selecione 2+ itens para <b>alinhar</b>; cadeado <b>bloqueia</b> um item; <b>B</b> deixa o texto em negrito. <b>Fonte:</b> selecione um post-it, texto, forma ou card e use a barra que aparece no topo — o botão de cor do <b>Texto</b> abre o <b>painel de cores</b> (cores da marca VertX, cores padrão, cores personalizadas e opacidade) e muda a cor da letra; o menu muda a <b>fonte</b> (Sans, Manuscrita, Serifada, Mono, Arredondada) e o número/A−/A+ muda o <b>tamanho</b>; o botão de cor do Fundo abre o mesmo painel e muda só a cor de fundo/preenchimento. <b>Ligações:</b> botão <b>Ligar elementos</b> no topo ou tecla <b>L</b> — clique num elemento e depois em outro; escolha <b>Reta, Cotovelo ou Curva</b> no painel; a linha fica presa e acompanha ao mover. <b>Ramificações e pontos fixos:</b> o botão <b>＋ Ramificação</b> cria a linha <b>curva flexível por padrão, presa ao lado em que nasceu</b> — ela não muda de ponto sozinha; ao lado do botão você troca o estilo (curva/reta/cotovelo) e desliga o ponto fixo, se quiser. Com a <b>linha selecionada</b>, arraste as <b>bolinhas das pontas</b> para prender a linha em outro lado, outro elemento ou um ponto livre do quadro, arraste a <b>bolinha rosa</b> para entortar a curva, e use <b>Ponto: fixo/automático</b> e <b>Reta/Cotovelo/Curva</b> na barra para mudar uma linha que já existe. Com 2 itens selecionados, o botão <b>Ligar os 2 selecionados</b> faz o mesmo. <b>Bolinhas roxas:</b> ao selecionar um elemento, aparecem 4 bolinhas nas bordas (cima, baixo, esquerda, direita) — <b>clique</b> numa bolinha para ligar automaticamente no elemento que estiver alinhado a 90° naquela direção ou, se não houver nenhum, criar um elemento novo ali já ligado; <b>arraste</b> a bolinha para puxar a ligação do próprio elemento até outro item ou até um ponto vazio (cria um novo ali). Guardar: <b>Exportar</b> (.json do quadro atual), <b>Importar</b> (entra como quadro novo) e <b>PNG</b>. <b>Organização:</b> a tela <b>Início</b> organiza os quadros por <b>Spaces</b> (Projetos, Estratégia, Marketing, Operações, Comercial, Produto, Pessoal) — o seletor de Space no menu ⋮ move o quadro atual de área. <b>Formatos estruturados</b> na barra esquerda: <b>Doc</b> (documento editável), <b>Kanban</b> (colunas com cards que se movem com ‹ ›), <b>Timeline</b> (marcos no tempo), <b>Mapa mental</b> (e o botão <b>＋ Ramificação</b> cresce qualquer nó), <b>Link</b> (cartão com URL que abre o site) e <b>Tabela</b>. <b>Grupos:</b> selecione 2+ itens e use <b>Agrupar</b> (Ctrl+G) — mover um move todos. <b>Reações:</b> com 1 item selecionado, 👍 ❤️ 💡 ❓ ficam marcados nele. <b>Facilitação (menu ⋮):</b> <b>Modo privado</b> oculta os textos até revelar, <b>Talktrack</b> guarda a explicação que aparece na apresentação, <b>Versões</b> salva e restaura cópias do quadro, <b>Acesso e papéis</b> pré-visualiza como Comentador ou Visualizador (a edição trava de verdade) e o <b>Assistente local</b> resume o quadro num Doc e organiza/agrupa os post-its. <b>Paleta de comandos:</b> Ctrl+K abre tudo isso pelo teclado. <b>Templates</b> agora são 30, filtrados por área (Estratégia, Marketing, Gestão, Projetos, Processos, Produto, Reuniões, Design, Comercial, RH).</p>
     <table class="help-table">
       <tr><td><kbd>V</kbd> / <kbd>H</kbd></td><td>Selecionar / Mover o quadro (mão)</td></tr>
       <tr><td><kbd>T</kbd> · <kbd>S</kbd> · <kbd>R</kbd></td><td>Texto · Post-it · Formas</td></tr>
@@ -983,7 +1068,7 @@
       <tr><td><kbd>Delete</kbd> · <kbd>Setas</kbd></td><td>Excluir seleção · Mover seleção aos poucos</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Voltar à seleção / fechar painéis</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px;">Baseado na documentação pública do Miro (miro.com): canvas infinito, barra de criação à esquerda, post-its coloridos, frames que viram “slides”, conectores com seta, caneta livre, timer de facilitação e templates de workshop.</p>
+    <p class="sub" style="margin-top:14px;">Inspirado no quadro branco clássico: canvas infinito, barra de criação à esquerda, post-its coloridos, frames que viram “slides”, conectores com seta, caneta livre, timer de facilitação e templates de workshop.</p>
   </div>
 </div>
 
@@ -991,7 +1076,7 @@
   <aside class="side-panel" id="accessPanel">
     <header>Acesso e papéis <button data-close-panel="accessPanel" aria-label="Fechar">✕</button></header>
     <div class="list">
-      <div class="empty" style="padding:4px 4px 10px;">Papéis do Miro: <b>Proprietário</b> e <b>Editor</b> editam tudo · <b>Comentador</b> só comenta e vota · <b>Visualizador</b> só vê. Pré-visualize este quadro como outro papel — a edição trava de verdade nesta sessão:</div>
+      <div class="empty" style="padding:4px 4px 10px;">Papéis de acesso: <b>Proprietário</b> e <b>Editor</b> editam tudo · <b>Comentador</b> só comenta e vota · <b>Visualizador</b> só vê. Pré-visualize este quadro como outro papel — a edição trava de verdade nesta sessão:</div>
       <button class="big-btn" data-role="editor">Editor<small>Edita, cria e exclui — o modo normal de trabalho.</small></button>
       <button class="big-btn" data-role="commenter">Comentador<small>Pode selecionar, comentar e colocar votos. Não cria nem exclui.</small></button>
       <button class="big-btn" data-role="viewer">Visualizador<small>Só navega, dá zoom e busca. Nenhuma edição.</small></button>
@@ -1076,6 +1161,33 @@ var state = {
 };
 var SPACES = ["Projetos","Estratégia","Marketing","Operações","Comercial","Produto","Pessoal"];
 var homeSpaceFilter = "Todos";
+var homeView = "inicio"; /* inicio | favoritos | procurar */
+/* Metas por quadro (favorito e última abertura): só neste navegador, não vão para a nuvem */
+function boardMeta(){ try { return JSON.parse(localStorage.getItem("vertxboard.meta.v1") || "{}"); } catch (e) { return {}; } }
+function saveBoardMeta(m){ try { localStorage.setItem("vertxboard.meta.v1", JSON.stringify(m)); } catch (e) { /* sem localStorage */ } }
+function getMeta(id){ return boardMeta()[id] || {}; }
+function setMeta(id, patch){ var m = boardMeta(); m[id] = Object.assign({}, m[id] || {}, patch); saveBoardMeta(m); }
+function touchBoard(id){ if (id) setMeta(id, { lastOpened: Date.now() }); }
+function relTime(ts){
+  if (!ts) return "ainda não aberto";
+  var s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return "agora mesmo";
+  var m = Math.floor(s / 60); if (m < 60) return "há " + m + " min";
+  var h = Math.floor(m / 60); if (h < 24) return "há " + h + " h";
+  var d = Math.floor(h / 24); if (d === 1) return "ontem";
+  if (d < 7) return "há " + d + " dias";
+  return new Date(ts).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
+function duplicateBoard(id){
+  captureBoard();
+  var cur = boards.find(function(x){ return x.id === id; });
+  if (!cur) return null;
+  var copy = JSON.parse(JSON.stringify(cur.objects));
+  copy.forEach(function(o){ o.id = uid(); });
+  var nb = createBoard(cur.name + " (cópia)", copy);
+  nb.scale = cur.scale; nb.panX = cur.panX; nb.panY = cur.panY; nb.space = cur.space;
+  return nb;
+}
 function canEdit(){ return state.role === "editor"; }
 function canComment(){ return state.role === "editor" || state.role === "commenter"; }
 var histStack = [], redoStack = [];
@@ -1318,7 +1430,7 @@ function connDotActivate(source, dir, dropPoint){
   state.objects.push(co);
   commitChange(); renderAll(); selectOnly(created.id);
   toast(dropPoint ? "Elemento criado onde você soltou — já ligado" : "Novo elemento criado e ligado — duplo clique para escrever");
-  var el = elFor(created.id); if (el && !dropPoint){ /* mantém seleção no novo */ }
+  var el = elFor(created); if (el && !dropPoint){ /* mantém seleção no novo */ }
 }
 function objectAtPoint(p, excludeId){
   for (var i = state.objects.length - 1; i >= 0; i--){
@@ -1611,7 +1723,7 @@ function safeColor(c, fallback){ return isSafeColor(c) ? c : fallback; }
    contraste suficiente com o fundo onde está (post-it, forma, superfície ou o próprio
    fundo do quadro no tema atual), ele é virado para o tom legível mais próximo. */
 function currentTheme(){ return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
-function selAccent(){ return currentTheme() === "dark" ? "#7b8cff" : "#4262ff"; }
+function selAccent(){ return currentTheme() === "dark" ? "#a55eea" : "#6a0dad"; }
 function canvasHex(){ return currentTheme() === "dark" ? "#0d0a13" : "#f8f6fd"; }
 function surfaceHex(){ return currentTheme() === "dark" ? "#1e1830" : "#ffffff"; }
 function hexToRgb(hex){
@@ -2282,7 +2394,7 @@ function connEndPreview(d, p){
   if (under && under.id === otherId) under = null; /* não prende a ponta no mesmo elemento da outra ponta */
   d.dropId = under ? under.id : null;
   document.querySelectorAll(".obj.conn-drop").forEach(function(el){ if (!under || el.dataset.id !== under.id) el.classList.remove("conn-drop"); });
-  if (under){ var uel = elFor(under.id); if (uel) uel.classList.add("conn-drop"); }
+  if (under){ var uel = elFor(under); if (uel) uel.classList.add("conn-drop"); }
 }
 function connBendPreview(d, p){
   var o = objById(d.id); if (!o || !d.temp) return;
@@ -2380,14 +2492,14 @@ viewport.addEventListener("pointerdown", function(e){
     var o = makeObject(tool, p.x - size.w / 2, p.y - size.h / 2, size.w, size.h);
     state.objects.push(o); commitChange(); renderAll(); selectOnly(o.id);
     setTool("select");
-    var el = elFor(o.id); if (el) onObjectDblClick({ currentTarget: el, stopPropagation: function(){} });
+    var el = elFor(o); if (el) onObjectDblClick({ currentTarget: el, stopPropagation: function(){} });
     return;
   }
   if (tool === "comment"){
     beginChange();
     var c = makeObject("comment", p.x - 17, p.y - 17, 34, 34, { open: true });
     state.objects.push(c); commitChange(); renderAll(); selectOnly(c.id); setTool("select");
-    var elc = elFor(c.id); if (elc) onObjectDblClick({ currentTarget: elc, stopPropagation: function(){} });
+    var elc = elFor(c); if (elc) onObjectDblClick({ currentTarget: elc, stopPropagation: function(){} });
     return;
   }
   if (tool === "shape" || tool === "frame"){
@@ -2488,7 +2600,7 @@ viewport.addEventListener("pointermove", function(e){
     var under = drag.moved ? objectAtPoint(p, drag.sourceId) : null;
     drag.dropId = under ? under.id : null;
     document.querySelectorAll(".obj.conn-drop").forEach(function(el){ if (!under || el.dataset.id !== under.id) el.classList.remove("conn-drop"); });
-    if (under){ var uel = elFor(under.id); if (uel) uel.classList.add("conn-drop"); }
+    if (under){ var uel = elFor(under); if (uel) uel.classList.add("conn-drop"); }
     return;
   }
   if (drag.mode === "conn-end"){
@@ -2571,7 +2683,7 @@ window.addEventListener("pointermove", function(e){
   var under = drag.moved ? objectAtPoint(p, drag.sourceId) : null;
   drag.dropId = under ? under.id : null;
   document.querySelectorAll(".obj.conn-drop").forEach(function(el){ if (!under || el.dataset.id !== under.id) el.classList.remove("conn-drop"); });
-  if (under){ var uel = elFor(under.id); if (uel) uel.classList.add("conn-drop"); }
+  if (under){ var uel = elFor(under); if (uel) uel.classList.add("conn-drop"); }
 });
 window.addEventListener("pointerup", function(e){
   if (!drag) return;
@@ -2805,9 +2917,9 @@ document.querySelectorAll(".overlay").forEach(function(ov){
   ov.addEventListener("click", function(e){ if (e.target === ov) ov.classList.remove("open"); });
 });
 $("exportBtn").addEventListener("click", function(){
-  var data = { app: "miro-local", version: 1, name: $("boardName").value, objects: state.objects };
+  var data = { app: "vertx-board", version: 1, name: $("boardName").value, objects: state.objects };
   var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  downloadBlob(blob, ($("boardName").value || "quadro").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".miro-local.json");
+  downloadBlob(blob, ($("boardName").value || "quadro").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".vertx-board.json");
   toast("Quadro exportado — guarde o arquivo para reabrir depois em Importar");
 });
 $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
@@ -2934,7 +3046,7 @@ $("pngBtn").addEventListener("click", function(){
     }
     ctx.restore();
   });
-  cv.toBlob(function(blob){ downloadBlob(blob, "miro-local.png"); toast("PNG baixado"); }, "image/png");
+  cv.toBlob(function(blob){ downloadBlob(blob, "vertx-board.png"); toast("PNG baixado"); }, "image/png");
 });
 function roundRect(ctx, x, y, w, h, r){
   ctx.beginPath();
@@ -3031,6 +3143,14 @@ function insertTemplate(kind){
     var cols = ["#FFEB7A","#B9FBC0","#A0C4FF","#FFC6FF"];
     for (var i = 0; i < 8; i++)
       reg(T("sticky", X + 50 + (i % 4) * 195, Y + 60 + Math.floor(i / 4) * 215, 165, 165, { color: cols[i % 4], text: i === 0 ? "Qual problema vamos resolver?" : "" }));
+  } else if (kind === "brainwriting"){
+    reg(T("frame", X, Y, 860, 520, { label: "Brainwriting" }));
+    var rounds = [["Rodada 1 — escreva em silêncio", "#FFEB7A"], ["Rodada 2 — leia e some ideias", "#A0C4FF"], ["Rodada 3 — combine e vote", "#B9FBC0"]];
+    rounds.forEach(function(rd, ci){
+      reg(T("text", X + 40 + ci * 275, Y + 45, 235, 36, { text: rd[0], fontSize: 17 }));
+      for (var j = 0; j < 2; j++)
+        reg(T("sticky", X + 40 + ci * 275, Y + 100 + j * 200, 225, 170, { color: rd[1], text: j === 0 ? "Escreva uma ideia aqui — sem falar, sem julgar" : "" }));
+    });
   } else if (kind === "kanban"){
     reg(T("frame", X, Y, 880, 540, { label: "Kanban" }));
     var cols2 = [["A fazer","#A0C4FF"],["Fazendo","#FFEB7A"],["Feito","#B9FBC0"]];
@@ -3292,8 +3412,8 @@ function starterBoard(){
   var objs = [];
   function S(type, x, y, w, h, extra){ var o = makeObject(type, x, y, w, h, extra || {}); objs.push(o); return o; }
   S("frame", 40, 30, 880, 560, { label: "Comece por aqui 👋" });
-  S("text", 70, 60, 700, 52, { text: "Bem-vindo ao seu Miro Local", fontSize: 34 });
-  S("text", 70, 118, 760, 30, { text: "Canvas infinito, igual ao Miro: post-its, formas, frames, conectores e caneta — tudo local, no navegador.", fontSize: 16 });
+  S("text", 70, 60, 700, 52, { text: "Bem-vindo ao VertX Board", fontSize: 34 });
+  S("text", 70, 118, 760, 30, { text: "Canvas infinito: post-its, formas, frames, conectores e caneta — salvo na nuvem e ao vivo com seu time.", fontSize: 16 });
   S("sticky", 70, 175, 185, 185, { color: "#FFEB7A", text: "Post-it: aperte S e clique no quadro", fontSize: 22 });
   S("sticky", 280, 175, 185, 185, { color: "#B9FBC0", text: "Arraste para mover · puxe os cantos para redimensionar", fontSize: 22 });
   S("sticky", 490, 175, 185, 185, { color: "#FFC6FF", text: "Duplo clique edita o texto de qualquer item", fontSize: 22 });
@@ -3335,6 +3455,7 @@ function switchBoard(id){
   var b = boards.find(function(x){ return x.id === id; });
   if (!b) return;
   activeBoardId = b.id;
+  touchBoard(b.id);
   state.objects = b.objects;
   state.selected.clear();
   state.scale = b.scale; state.panX = b.panX; state.panY = b.panY;
@@ -3462,7 +3583,7 @@ function runSearch(){
   searchHits = q ? state.objects.filter(function(o){ return (o.text && o.text.toLowerCase().indexOf(q) >= 0) || (o.label && o.label.toLowerCase().indexOf(q) >= 0) || (o.desc && o.desc.toLowerCase().indexOf(q) >= 0); }) : [];
   searchIdx = searchHits.length ? 0 : -1;
   $("searchCount").textContent = searchHits.length ? "1/" + searchHits.length : (q ? "0" : "");
-  searchHits.forEach(function(o){ var el = elFor(o.id); if (el) el.classList.add("search-hit"); });
+  searchHits.forEach(function(o){ var el = elFor(o); if (el) el.classList.add("search-hit"); });
   if (searchHits.length) focusSearchHit();
 }
 function focusSearchHit(){
@@ -3540,34 +3661,133 @@ $("menuExport").addEventListener("click", function(){ $("boardMenu").classList.r
 $("menuImport").addEventListener("click", function(){ $("boardMenu").classList.remove("open"); $("importFile").click(); });
 /* Home: dashboard de quadros */
 var HOME_TPLS = [["brainstorm","💡 Brainstorm"],["kanban","📋 Kanban"],["mindmap","🧠 Mapa mental"],["flow","🔀 Fluxograma"],["retro","🔁 Retrospectiva"],["swot","🎯 SWOT"],["bmc","🧩 Business Model Canvas"],["okr","🏁 OKRs"],["funnel","🎯 Funil de vendas"],["roadmap","🛣️ Roadmap"],["orgchart","🏢 Organograma"],["timeline","📅 Linha do tempo"]];
+var HOME_START = [
+  { icon: "＋", title: "Criar board em branco", desc: "Quadro vazio para começar do zero", act: "blank" },
+  { icon: "🔀", title: "Fluxograma", desc: "Início, processo, decisão e fim", act: "tpl", tpl: "flow" },
+  { icon: "📋", title: "Framework Kanban", desc: "A fazer · Fazendo · Feito", act: "tpl", tpl: "kanban" },
+  { icon: "✨", title: "AI Playground", desc: "Solte ideias com a barra de IA do quadro", act: "ai" },
+  { icon: "✍️", title: "Brainwriting", desc: "Ideias em silêncio, em 3 rodadas", act: "tpl", tpl: "brainwriting" },
+  { icon: "🛣️", title: "Roadmap de produto", desc: "Agora · Próximo · Depois · Futuro", act: "tpl", tpl: "roadmap" }
+];
+function openBoardFromHome(id){ switchBoard(id); $("homeOverlay").classList.remove("open"); }
+function startFromCard(s){
+  var nb;
+  if (s.act === "blank"){
+    nb = createBoard("Quadro " + (boards.length + 1), []);
+    openBoardFromHome(nb.id);
+    $("boardName").focus(); $("boardName").select();
+  } else if (s.act === "ai"){
+    nb = createBoard("AI Playground", []);
+    openBoardFromHome(nb.id);
+    beginChange();
+    var c = viewportCenter();
+    state.objects.push(makeObject("sticky", c.x - 110, c.y - 90, 220, 180, { color: "#FFEB7A", text: "AI Playground — escreva na barra “Por onde começamos?” e a ideia vira um post-it aqui", fontSize: 17 }));
+    commitChange(); renderAll();
+    setTimeout(function(){ var i = $("miroAiInput"); if (i) i.focus(); }, 80);
+    toast("AI Playground — escreva na barra embaixo e veja virar post-it");
+  } else {
+    nb = createBoard(s.title, []);
+    openBoardFromHome(nb.id);
+    insertTemplate(s.tpl);
+  }
+}
+function renderHomeAccount(){
+  var acc = $("homeAccount"); if (!acc) return;
+  var name = (window.VertXBoardSync && VertXBoardSync.myName) || "";
+  var color = (window.VertXBoardSync && VertXBoardSync.myColor) || "#6a0dad";
+  var initial = (name || "?").trim().charAt(0).toUpperCase();
+  acc.innerHTML = '<span class="acc-av" style="background:' + color + '">' + escapeHtml(initial) + '</span>' +
+    '<span class="acc-nm"><b>' + escapeHtml(name || "Convidado") + '</b>' +
+    '<span>Sem login — seu nome identifica seu cursor.</span><br>' +
+    '<button id="homeChangeName">' + (name ? "Trocar meu nome" : "Digite seu nome") + '</button></span>';
+  var btn = $("homeChangeName");
+  if (btn) btn.addEventListener("click", function(){
+    if (window.VertXBoardSync && VertXBoardSync.changeName) VertXBoardSync.changeName();
+  });
+}
 function renderHome(){
   captureBoard();
   renderHomeSpaces();
+  var who = (window.VertXBoardSync && VertXBoardSync.myName) || "Caio";
+  $("homeGreeting").textContent = "Vamos lá, " + who + "!";
+  document.querySelectorAll("[data-home-view]").forEach(function(b){ b.classList.toggle("active", b.dataset.homeView === homeView); });
+  renderHomeAccount();
   var q = ($("homeSearch").value || "").toLowerCase();
+  /* Comece algo novo */
+  var sg = $("homeStartGrid"); sg.innerHTML = "";
+  HOME_START.forEach(function(s){
+    var c = document.createElement("button"); c.className = "home-card";
+    c.innerHTML = '<span class="start-ic">' + s.icon + '</span><span class="meta"><b>' + escapeHtml(s.title) + '</b><span>' + escapeHtml(s.desc) + '</span></span>';
+    c.addEventListener("click", function(){ startFromCard(s); });
+    sg.appendChild(c);
+  });
+  var ex = document.createElement("button"); ex.className = "home-card";
+  ex.innerHTML = '<span class="start-ic">🧩</span><span class="meta"><b>Explorar templates</b><span>30 modelos por área: estratégia, marketing, projetos…</span></span>';
+  ex.addEventListener("click", function(){ $("homeOverlay").classList.remove("open"); $("tplOverlay").classList.add("open"); });
+  sg.appendChild(ex);
+  /* Recentes */
+  var list = boards.filter(function(b){ return (!q || b.name.toLowerCase().indexOf(q) >= 0) && (homeSpaceFilter === "Todos" || (b.space || "Projetos") === homeSpaceFilter); });
+  if (homeView === "favoritos") list = list.filter(function(b){ return getMeta(b.id).fav; });
+  if (homeView === "inicio") list = list.slice().sort(function(a, b){ return (getMeta(b.id).lastOpened || 0) - (getMeta(a.id).lastOpened || 0); });
+  else list = list.slice().sort(function(a, b){ return a.name.localeCompare(b.name, "pt-BR"); });
+  $("homeRecentTitle").textContent = homeView === "favoritos" ? "Seus favoritos" : homeView === "procurar" ? "Todos os quadros" : "Confira os mais recentes";
   var grid = $("homeGrid"); grid.innerHTML = "";
-  var nc = document.createElement("button"); nc.className = "home-card new";
-  nc.innerHTML = '<span class="plus">+</span>Novo quadro em branco';
-  nc.addEventListener("click", function(){ var nb = createBoard("Quadro " + (boards.length + 1), []); switchBoard(nb.id); $("homeOverlay").classList.remove("open"); });
-  grid.appendChild(nc);
-  boards.filter(function(b){ return (!q || b.name.toLowerCase().indexOf(q) >= 0) && (homeSpaceFilter === "Todos" || (b.space || "Projetos") === homeSpaceFilter); }).forEach(function(b){
-    var card = document.createElement("button"); card.className = "home-card";
+  var empty = $("homeEmpty");
+  if (!list.length){
+    empty.style.display = "block";
+    empty.textContent = homeView === "favoritos" ? "Nenhum quadro favorito ainda — toque na ★ de um quadro para favoritar." : q ? "Nenhum quadro com esse nome." : "Nenhum quadro aqui ainda — crie um em “Comece algo novo”.";
+  } else empty.style.display = "none";
+  list.forEach(function(b){
+    var card = document.createElement("div"); card.className = "home-card";
+    var meta = getMeta(b.id);
     var prev = b.objects.slice(0, 10).map(function(o){
       var col = o.type === "sticky" ? (o.color || "#eee") : o.type === "shape" ? (o.fill || "#eee") : o.type === "frame" ? "rgba(106,13,173,.25)" : o.type === "card" ? (o.color || "#ddd") : "#ddd";
       return '<i style="background:' + safeColor(col, "#ddd") + '"></i>';
     }).join("");
-    card.innerHTML = '<span class="prev">' + (prev || '<span style="font-size:12px;color:var(--ink-2)">Quadro vazio</span>') + '</span><span class="meta"><b>' + escapeHtml(b.name) + '</b><span>' + b.objects.length + ' itens' + (b.id === activeBoardId ? " · aberto agora" : "") + '</span><span class="space-chip">' + escapeHtml(b.space || "Projetos") + "</span></span>";
-    card.addEventListener("click", function(){ switchBoard(b.id); $("homeOverlay").classList.remove("open"); });
-    grid.appendChild(card);
-  });
-  var tg = $("homeTplGrid"); tg.innerHTML = "";
-  HOME_TPLS.forEach(function(t){
-    var c = document.createElement("button"); c.className = "home-card new"; c.style.minHeight = "92px";
-    c.innerHTML = "<span>" + t[1] + "</span>";
-    c.addEventListener("click", function(){
-      var nb = createBoard(t[1].replace(/^\S+\s/, ""), []); switchBoard(nb.id);
-      $("homeOverlay").classList.remove("open"); insertTemplate(t[0]);
+    card.innerHTML = '<span class="prev">' + (prev || '<span style="font-size:12px;color:var(--ink-2)">Quadro vazio</span>') + '</span>' +
+      '<span class="meta"><b class="home-bname">' + escapeHtml(b.name) + '</b><span>' + relTime(meta.lastOpened) + ' · ' + b.objects.length + ' itens' + (b.id === activeBoardId ? " · aberto agora" : "") + '</span><span class="space-chip">' + escapeHtml(b.space || "Projetos") + " · VertX Mídia</span></span>" +
+      '<span class="card-acts">' +
+        '<button class="fav' + (meta.fav ? " fav-on" : "") + '" title="' + (meta.fav ? "Remover dos favoritos" : "Favoritar") + '">' + (meta.fav ? "★" : "☆") + '</button>' +
+        '<button class="dup" title="Duplicar quadro">⧉</button>' +
+        '<button class="ren" title="Renomear quadro">✎</button>' +
+        '<button class="del" title="Excluir quadro">×</button>' +
+      '</span>';
+    card.querySelector(".prev").addEventListener("click", function(){ openBoardFromHome(b.id); });
+    card.querySelector(".meta").addEventListener("click", function(ev){ if (ev.target.closest("input")) return; openBoardFromHome(b.id); });
+    card.querySelector(".fav").addEventListener("click", function(ev){ ev.stopPropagation(); var m = getMeta(b.id); setMeta(b.id, { fav: !m.fav }); renderHome(); });
+    card.querySelector(".dup").addEventListener("click", function(ev){ ev.stopPropagation(); var nb = duplicateBoard(b.id); if (nb){ toast("Quadro duplicado: " + nb.name); renderHome(); } });
+    card.querySelector(".ren").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var nameEl = card.querySelector(".home-bname");
+      var inp = document.createElement("input"); inp.className = "home-rename"; inp.value = b.name; inp.maxLength = 80;
+      nameEl.replaceWith(inp); inp.focus(); inp.select();
+      var done = false;
+      function finish(save){
+        if (done) return; done = true;
+        var v = (inp.value || "").trim();
+        if (save && v && v !== b.name){
+          b.name = v;
+          renderBoardTabs();
+          if (window.VertXBoardSync && VertXBoardSync.saveNow) VertXBoardSync.saveNow();
+          toast("Quadro renomeado para “" + v + "”");
+        }
+        renderHome();
+      }
+      inp.addEventListener("keydown", function(e){ e.stopPropagation(); if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); });
+      inp.addEventListener("blur", function(){ finish(true); });
+      inp.addEventListener("click", function(e){ e.stopPropagation(); });
     });
-    tg.appendChild(c);
+    var delBtn = card.querySelector(".del");
+    delBtn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      // deleteBoard gerencia o estado "armado" no próprio botão (1º clique
+      // arma, 2º exclui); passar o botão real é obrigatório — um botão
+      // avulso nunca estaria armado e a exclusão nunca aconteceria.
+      var wasArmed = !!delBtn.dataset.armed;
+      deleteBoard(b.id, delBtn);
+      if (wasArmed) renderHome();
+    });
+    grid.appendChild(card);
   });
 }
 $("homeBtn").addEventListener("click", function(){ renderHome(); $("homeOverlay").classList.add("open"); });
@@ -3575,6 +3795,66 @@ $("homeClose").addEventListener("click", function(){ $("homeOverlay").classList.
 $("homeNew").addEventListener("click", function(){ var nb = createBoard("Quadro " + (boards.length + 1), []); switchBoard(nb.id); $("homeOverlay").classList.remove("open"); $("boardName").focus(); $("boardName").select(); });
 $("homeSearch").addEventListener("input", renderHome);
 $("homeSearch").addEventListener("keydown", function(e){ e.stopPropagation(); });
+document.querySelectorAll("[data-home-view]").forEach(function(b){
+  b.addEventListener("click", function(){ homeView = b.dataset.homeView; renderHome(); });
+});
+$("homeNavSearch").addEventListener("click", function(){ var i = $("homeSearch"); if (i){ i.focus(); i.select(); } });
+
+/* ================= Presença: quem está aqui ================= */
+function renderPresence(list){
+  list = list || [];
+  var cluster = $("onlineCluster");
+  if (cluster){
+    var shown = list.slice(0, 3);
+    var html = shown.map(function(p){
+      var ini = (p.name || "?").trim().charAt(0).toUpperCase();
+      return '<span class="oc" style="background:' + (p.color || "#6a0dad") + '" title="' + escapeHtml(p.name || "") + (p.self ? " (você)" : "") + '">' + escapeHtml(ini) + '</span>';
+    }).join("");
+    if (list.length > 3) html += '<span class="oc more">+' + (list.length - 3) + '</span>';
+    cluster.innerHTML = html;
+    cluster.title = list.length <= 1 ? "Só você neste quadro — clique para ver quem está aqui" : list.length + " pessoas neste quadro — clique para ver quem está aqui";
+  }
+  var box = $("presenceList");
+  if (box){
+    var mode = (window.VertXBoardSync && VertXBoardSync.mode) || "local";
+    box.innerHTML = list.map(function(p){
+      var ini = (p.name || "?").trim().charAt(0).toUpperCase();
+      return '<div class="presence-person"><span class="pp-av" style="background:' + (p.color || "#6a0dad") + '">' + escapeHtml(ini) + '</span>' +
+        '<span class="pp-nm">' + escapeHtml(p.name || "alguém") + '</span>' +
+        (p.self ? '<span class="pp-tag">você</span>' : '') + '<span class="pp-dot" title="online"></span></div>';
+    }).join("") +
+    (list.length <= 1 ? '<div style="padding:10px;font-size:12.5px;color:var(--ink-2);">Só você neste quadro no momento.</div>' : "") +
+    (mode === "local" ? '<div style="padding:10px;font-size:12.5px;color:var(--ink-2);">Modo local — a presença ao vivo (cursores e quem está aqui) só funciona com o Supabase conectado.</div>' : "");
+  }
+}
+(function bindPresence(){
+  renderPresence([]);
+  function tryBind(){
+    if (window.VertXBoardSync && VertXBoardSync.onPresence){ VertXBoardSync.onPresence(renderPresence); return true; }
+    return false;
+  }
+  if (!tryBind()){
+    var tries = 0;
+    var iv = setInterval(function(){ tries++; if (tryBind() || tries > 40){ clearInterval(iv); } }, 250);
+  }
+  var oc = $("onlineCluster");
+  if (oc) oc.addEventListener("click", function(){
+    document.querySelectorAll(".side-panel.open").forEach(function(p){ p.classList.remove("open"); });
+    $("presencePanel").classList.add("open");
+    renderPresence(window.VertXBoardSync && VertXBoardSync.getPresence ? VertXBoardSync.getPresence() : []);
+  });
+  var cp = $("copyBoardLink");
+  if (cp) cp.addEventListener("click", function(){
+    var url = location.href.split("#")[0];
+    function done(){ toast("Link do quadro copiado — quem abrir entra e pode editar"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, function(){ window.prompt("Copie o link do quadro:", url); }); }
+    else window.prompt("Copie o link do quadro:", url);
+  });
+  var cn = $("changeMyName");
+  if (cn) cn.addEventListener("click", function(){
+    if (window.VertXBoardSync && VertXBoardSync.changeName) VertXBoardSync.changeName();
+  });
+})();
 
 /* ================= Mapa mental (ferramenta) ================= */
 function buildMindmapAt(cx, cy){
@@ -3616,15 +3896,15 @@ spaceSel.addEventListener("change", function(){
   toast("Quadro movido para o Space " + b.space);
 });
 function renderHomeSpaces(){
-  var wrap = $("homeSpaces"); if (!wrap) return;
+  var wrap = $("homeSideSpaces"); if (!wrap) return;
   wrap.innerHTML = "";
   ["Todos"].concat(SPACES).forEach(function(s){
     var n = s === "Todos" ? boards.length : boards.filter(function(b){ return (b.space || "Projetos") === s; }).length;
-    var pill = document.createElement("button");
-    pill.className = "home-pill" + (homeSpaceFilter === s ? " active" : "");
-    pill.innerHTML = escapeHtml(s) + '<span class="n">' + n + "</span>";
-    pill.addEventListener("click", function(){ homeSpaceFilter = s; renderHome(); });
-    wrap.appendChild(pill);
+    var btn = document.createElement("button");
+    if (homeSpaceFilter === s) btn.className = "active";
+    btn.innerHTML = '<span>' + escapeHtml(s === "Todos" ? "Todos os Spaces" : s) + '</span><span class="n">' + n + "</span>";
+    btn.addEventListener("click", function(){ homeSpaceFilter = s; renderHome(); });
+    wrap.appendChild(btn);
   });
 }
 

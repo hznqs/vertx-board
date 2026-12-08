@@ -23,7 +23,7 @@
   var LS_CLIENT = 'vertxboard.clientId';
   var SAVE_DEBOUNCE_MS = 600;
   var CURSOR_THROTTLE_MS = 60;
-  var COLORS = ['#6a0dad', '#ea59dc', '#4262ff', '#f59f00', '#2f9e44', '#e03131', '#1098ad', '#ff6b6b'];
+  var COLORS = ['#6a0dad', '#ea59dc', '#8b2fd6', '#f59f00', '#2f9e44', '#e03131', '#1098ad', '#ff6b6b'];
 
   /* ---------------- utilidades ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -58,6 +58,11 @@
   var saveTimer = null;
   var applyingRemote = false;
   var knownElTs = {};               // elementId -> updated_at (último conhecido)
+  var initialLoadPending = false;   // true do startCloud até o loadFromCloud terminar
+  var loadDone = false;             // true quando a carga inicial terminou (ou falhou)
+  var preLoadIds = {};              // ids dos quadros que já existiam quando a carga começou
+  var touchedAfterLoad = {};        // ids dos quadros criados/editados nesta sessão após a carga começar
+  function markTouched(id) { if (id) touchedAfterLoad[id] = true; }
   var lastSyncedEls = {};           // boardId -> { elementId -> JSON do dado salvo }
   var remoteCursors = {};           // clientId -> { el, name, color }
   var lastCursorSent = 0;
@@ -65,22 +70,36 @@
 
   /* ---------------- pílula de status ---------------- */
   var statusEl = null;
+  var hideTimer = null;
   function setStatus(text, kind) {
     if (!statusEl) return;
     statusEl.textContent = text;
     statusEl.style.background = kind === 'cloud' ? '#2f9e44'
       : kind === 'saving' ? '#f59f00'
       : kind === 'error' ? '#e03131' : '#495057';
+    // A pílula aparece só enquanto sincroniza e por alguns segundos depois;
+    // depois some sozinha para o quadro ficar limpo. Erro fica visível.
+    statusEl.style.display = 'block';
+    statusEl.style.opacity = '1';
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (kind === 'cloud' || kind === 'local') {
+      var ms = kind === 'cloud' ? 4000 : 6000;
+      hideTimer = setTimeout(function () {
+        if (!statusEl) return;
+        statusEl.style.opacity = '0';
+        setTimeout(function () { if (statusEl) statusEl.style.display = 'none'; }, 450);
+      }, ms);
+    }
   }
   function buildStatusPill() {
     if ($('vertxSyncStatus')) return;
     var el = document.createElement('div');
     el.id = 'vertxSyncStatus';
     el.title = 'Clique para trocar o nome que aparece para o outro';
-    el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;' +
+    el.style.cssText = 'position:fixed;left:12px;bottom:66px;z-index:9999;' +
       'background:#495057;color:#fff;font:12px/1.4 system-ui,sans-serif;' +
       'padding:6px 10px;border-radius:999px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);' +
-      'max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+      'max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s;';
     el.textContent = 'VertX Board — iniciando…';
     el.addEventListener('click', function () { askName(true); });
     document.body.appendChild(el);
@@ -97,6 +116,7 @@
     ov.innerHTML =
       '<div style="background:#fff;color:#090909;border-radius:16px;padding:24px;width:min(92vw,360px);' +
       'box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:system-ui,sans-serif;">' +
+      '<img src="./assets/logo-vx-simbolo.png" alt="VX Mídia" style="height:44px;width:auto;display:block;margin-bottom:12px;" />' +
       '<div style="font-size:18px;font-weight:700;margin-bottom:4px;">Quem está mexendo no quadro?</div>' +
       '<div style="font-size:13px;color:#666;margin-bottom:14px;">Seu nome aparece junto do seu cursor para a outra pessoa ver ao vivo.</div>' +
       '<input id="vertxNameInput" placeholder="Ex.: Caio" maxlength="24" value="" ' +
@@ -114,6 +134,7 @@
       lsSet(LS_NAME, v);
       ov.remove();
       if (presenceChannel) { try { presenceChannel.track({ name: myName, color: myColor, clientId: clientId }); } catch (e) { /* sem presence */ } }
+      notifyPresence();
     }
     $('vertxNameOk').addEventListener('click', save);
     input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') save(); });
@@ -184,11 +205,19 @@
 
     var ts = nowIso();
     var list = appBoards();
-    var boardRows = list.map(boardToRow);
+    // Enquanto a carga inicial não terminou, não sobe os quadros que já
+    // existiam antes dela (ex.: os iniciais criados pelo app) — só os que
+    // foram criados/editados nesta sessão. Sem isso, cada abertura do app
+    // duplicaria os quadros iniciais na nuvem antes da carga terminar.
+    var rowsToSave = initialLoadPending
+      ? list.filter(function (bb) { return !preLoadIds[bb.id] || touchedAfterLoad[bb.id]; })
+      : list;
+    if (!rowsToSave.length) return;
+    var boardRows = rowsToSave.map(boardToRow);
     var b = appCurrentBoard();
     var elRows = [];
     var currentIds = {};
-    if (b && b.objects) {
+    if (b && b.objects && rowsToSave.some(function (bb) { return bb.id === b.id; })) {
       b.objects.forEach(function (o, i) {
         if (!o || !o.id) return;
         currentIds[o.id] = true;
@@ -196,8 +225,11 @@
       });
     }
     // Elementos removidos desde o último salvamento -> DELETE (last-write-wins)
-    var prev = lastSyncedEls[b ? b.id : ''] || {};
-    var removed = Object.keys(prev).filter(function (id) { return !currentIds[id]; });
+    // Só quando o quadro ativo está sendo salvo: se ele ficou fora deste
+    // saveNow (carga inicial pendente), não apagar nada dele na nuvem.
+    var savingActive = !!(b && rowsToSave.some(function (bb) { return bb.id === b.id; }));
+    var prev = savingActive ? (lastSyncedEls[b.id] || {}) : {};
+    var removed = savingActive ? Object.keys(prev).filter(function (id) { return !currentIds[id]; }) : [];
 
     setStatus('Sincronizando…', 'saving');
     var pending = [];
@@ -210,7 +242,7 @@
       var err = null;
       results.forEach(function (r) { if (r && r.error) err = r.error; });
       if (err) { setStatus('Erro ao sincronizar — salvo local', 'error'); return; }
-      if (b) {
+      if (b && savingActive) {
         lastSyncedEls[b.id] = {};
         elRows.forEach(function (r) { lastSyncedEls[b.id][r.element_id] = JSON.stringify(r.data); knownElTs[r.element_id] = ts; });
         removed.forEach(function (id) { delete knownElTs[id]; });
@@ -232,6 +264,11 @@
   }
 
   function loadFromCloud() {
+    initialLoadPending = true;
+    loadDone = false;
+    preLoadIds = {};
+    touchedAfterLoad = {};
+    appBoards().forEach(function (bb) { preLoadIds[bb.id] = true; });
     setStatus('Carregando quadros da nuvem…', 'saving');
     return sb.from('boards').select('*').order('updated_at', { ascending: true })
       .then(function (res) {
@@ -245,6 +282,8 @@
       .then(function (data) {
         if (!data.boards.length) {
           // Nuvem vazia: primeira vez — sobe os quadros que já existem aqui.
+          initialLoadPending = false;
+          loadDone = true;
           return saveNow() || null;
         }
         var byBoard = {};
@@ -257,23 +296,46 @@
         try {
           var list = appBoards();
           var keepActive = appActiveId();
+          // Mescla em vez de substituir: a consulta da carga inicial pode
+          // ter sido executada no servidor ANTES de uma edição local chegar
+          // à nuvem, então o retrato pode estar desatualizado. Edições
+          // locais feitas durante a carga vencem; quadros iniciais
+          // duplicados (não tocados e fora da nuvem) são descartados.
+          var freshById = {};
+          fresh.forEach(function (bb) { freshById[bb.id] = bb; });
+          var merged = [];
+          list.forEach(function (bb) {
+            if (freshById[bb.id]) {
+              merged.push(touchedAfterLoad[bb.id] ? bb : freshById[bb.id]);
+              delete freshById[bb.id];
+            } else if (touchedAfterLoad[bb.id]) {
+              merged.push(bb); // criado/editado aqui durante a carga
+            }
+            // senão: quadro local pré-carga sem correspondente na nuvem
+            // (ex.: inicial duplicado) -> descartado.
+          });
+          fresh.forEach(function (bb) { if (freshById[bb.id]) merged.push(bb); });
           list.length = 0;
-          fresh.forEach(function (bb) { list.push(bb); });
-          var stillThere = fresh.some(function (bb) { return bb.id === keepActive; });
-          window.activeBoardId = stillThere ? keepActive : fresh[0].id;
+          merged.forEach(function (bb) { list.push(bb); });
+          var stillThere = merged.some(function (bb) { return bb.id === keepActive; });
+          window.activeBoardId = stillThere ? keepActive : (merged[0] && merged[0].id);
           if (window.state) window.state.objects = appCurrentBoard() ? appCurrentBoard().objects : [];
           var nameEl = $('boardName');
           if (nameEl && appCurrentBoard()) nameEl.value = appCurrentBoard().name;
-          fresh.forEach(function (bb) {
+          merged.forEach(function (bb) {
             lastSyncedEls[bb.id] = {};
             bb.objects.forEach(function (o) { if (o && o.id) lastSyncedEls[bb.id][o.id] = JSON.stringify(o); });
           });
           mirrorLocal();
         } finally { applyingRemote = false; }
+        initialLoadPending = false;
+        loadDone = true;
         render();
         setStatus('Sincronizado ✓', 'cloud');
       })
       .catch(function (err) {
+        initialLoadPending = false;
+        loadDone = true;
         setStatus('Nuvem indisponível — modo local', 'error');
         if (window.console && console.warn) console.warn('[VertX Board] falha ao carregar da nuvem:', err);
       });
@@ -386,10 +448,10 @@
     if (!c) {
       var el = document.createElement('div');
       el.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;transition:transform .08s linear;will-change:transform;';
-      el.innerHTML = '<div style="width:0;height:0;border-left:7px solid ' + p.color + ';border-top:7px solid ' + p.color +
-        ';border-right:7px solid transparent;border-bottom:7px solid transparent;"></div>' +
-        '<div style="display:inline-block;margin:2px 0 0 10px;padding:2px 7px;border-radius:999px;background:' + p.color +
-        ';color:#fff;font:11px/1.5 system-ui,sans-serif;font-weight:700;white-space:nowrap;">' + escapeHtml(p.name || 'alguém') + '</div>';
+      el.innerHTML = '<div style="width:0;height:0;border-left:9px solid ' + p.color + ';border-top:9px solid ' + p.color +
+        ';border-right:9px solid transparent;border-bottom:9px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));"></div>' +
+        '<div style="display:inline-block;margin:2px 0 0 12px;padding:3px 9px;border-radius:999px;background:' + p.color +
+        ';color:#fff;font:12px/1.5 system-ui,sans-serif;font-weight:700;white-space:nowrap;box-shadow:0 1px 8px rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.85);">' + escapeHtml(p.name || 'alguém') + '</div>';
       layer.appendChild(el);
       c = remoteCursors[id] = { el: el };
     }
@@ -420,9 +482,11 @@
       var state = ch.presenceState();
       var ids = Object.keys(state).filter(function (id) { return id !== clientId; });
       pruneCursors(ids);
+      notifyPresence();
     });
     ch.on('presence', { event: 'leave' }, function (payload) {
       (payload.leftPresences || []).forEach(function (p) { pruneCursors(Object.keys(ch.presenceState())); });
+      notifyPresence();
     });
     ch.on('broadcast', { event: 'cursor' }, function (payload) {
       var p = payload.payload || {};
@@ -431,9 +495,32 @@
     ch.subscribe(function (status) {
       if (status === 'SUBSCRIBED') {
         try { ch.track({ name: myName, color: myColor, clientId: clientId, boardId: boardId }); } catch (e) { /* sem track */ }
+        setTimeout(notifyPresence, 400);
       }
     });
     presenceChannel = ch;
+  }
+
+  /* ---------------- lista de quem está online (para a interface) ---------------- */
+  var presenceListeners = [];
+  function presenceList() {
+    var out = [{ clientId: clientId, name: myName || 'Você', color: myColor, self: true }];
+    if (presenceChannel) {
+      try {
+        var st = presenceChannel.presenceState();
+        Object.keys(st).forEach(function (id) {
+          if (id === clientId) return;
+          (st[id] || []).forEach(function (p) {
+            out.push({ clientId: id, name: p.name || 'alguém', color: p.color || '#6a0dad', self: false });
+          });
+        });
+      } catch (e) { /* sem presence */ }
+    }
+    return out;
+  }
+  function notifyPresence() {
+    var list = presenceList();
+    presenceListeners.forEach(function (fn) { try { fn(list); } catch (e) { /* sem listener */ } });
   }
 
   function bindCursorBroadcast() {
@@ -471,16 +558,19 @@
         window[name] = fn;
       } catch (e) { /* sem wrap */ }
     }
-    wrap('commitChange', function () { scheduleSave(); });
-    wrap('restore', function () { scheduleSave(); });
-    wrap('createBoard', function () { scheduleSave(); });
+    wrap('commitChange', function () { markTouched(appActiveId()); scheduleSave(); });
+    wrap('restore', function () { markTouched(appActiveId()); scheduleSave(); });
+    wrap('createBoard', function () { var l = appBoards(); if (l.length) markTouched(l[l.length - 1].id); scheduleSave(); });
     wrap('deleteBoard', function (id) {
       scheduleSave();
       if (mode === 'cloud' && sb && id) {
         // Só apaga na nuvem se o quadro realmente sumiu (2º clique de confirmação).
         var stillThere = appBoards().some(function (bb) { return bb.id === id; });
         if (!stillThere) {
-          try { sb.from('boards').delete().eq('id', id); } catch (e) { /* sem delete remoto */ }
+          // O builder do Supabase só dispara a requisição quando a promise
+          // é consumida — sem .then() o DELETE nunca saía daqui.
+          try { sb.from('board_elements').delete().eq('board_id', id).then(function () {}, function () {}); } catch (e) { /* sem delete remoto */ }
+          try { sb.from('boards').delete().eq('id', id).then(function () {}, function () {}); } catch (e) { /* sem delete remoto */ }
         }
       }
     });
@@ -490,13 +580,14 @@
       setTimeout(function () { joinPresence(appActiveId()); }, 50);
     });
     var nameEl = $('boardName');
-    if (nameEl) nameEl.addEventListener('input', function () { scheduleSave(); });
+    if (nameEl) nameEl.addEventListener('input', function () { markTouched(appActiveId()); scheduleSave(); });
     window.addEventListener('beforeunload', function () { try { capture(); mirrorLocal(); } catch (e) { /* sem flush */ } });
   }
 
   /* ---------------- modos de operação ---------------- */
   function startLocal() {
     mode = 'local';
+    loadDone = true;
     var had = restoreLocal();
     wrapAppFunctions();
     bindCursorBroadcast();
@@ -557,10 +648,15 @@
     get mode() { return mode; },
     get clientId() { return clientId; },
     get myName() { return myName; },
+    get myColor() { return myColor; },
     get configured() { return configured; },
+    get loadDone() { return loadDone; },
     saveNow: function () { saveNow(); },
     loadFromCloud: function () { if (mode === 'cloud') return loadFromCloud(); return Promise.resolve(null); },
-    setName: function (n) { myName = String(n || '').trim(); lsSet(LS_NAME, myName); },
-    joinPresence: joinPresence
+    setName: function (n) { myName = String(n || '').trim(); lsSet(LS_NAME, myName); notifyPresence(); },
+    joinPresence: joinPresence,
+    getPresence: presenceList,
+    onPresence: function (fn) { if (typeof fn === 'function') { presenceListeners.push(fn); try { fn(presenceList()); } catch (e) { /* sem listener */ } } },
+    changeName: function () { askName(true); }
   };
 })();
