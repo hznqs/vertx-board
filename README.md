@@ -14,7 +14,8 @@ igual à do Miro de verdade, mais uma camada de sincronização com Supabase.
 | `index.html` | O quadro completo (canvas, ferramentas, templates, tema claro/escuro, cores em popover, ligações com bolinhas, ramificações curvas com ponto fixo). |
 | `config.js` | URL e anon key do Supabase. A URL já está preenchida; falta só a anon key (passo 2). |
 | `supabase-sync.js` | Sincronização: salva os quadros, escuta mudanças em tempo real, mostra o cursor da outra pessoa com o nome dela. |
-| `schema.sql` | Tabelas, Realtime e regras de acesso — para rodar no SQL Editor do Supabase (passo 1). |
+| `schema.sql` | Tabelas, Realtime e regras de acesso — para rodar no SQL Editor do Supabase (passo 1). Já inclui o endurecimento de segurança; instalações novas só precisam dele. |
+| `migrations/002-security.sql` | Migração de segurança para quem já rodou o `schema.sql` antigo: adiciona `archived_at`, CHECKs, triggers de validação/tetos/travas e troca as políticas RLS. Pode rodar mais de uma vez sem medo. |
 
 ## O que falta para funcionar com os dois
 
@@ -42,6 +43,13 @@ O que ele cria: tabela `boards` (quadros), tabela `board_elements`
 (elementos de cada quadro), `updated_at` automático, Realtime habilitado
 nas duas tabelas e acesso liberado para a anon key (ver "Segurança").
 
+**Se o quadro já estava rodando com o `schema.sql` antigo** (tabelas já
+criadas), rode também a migração `migrations/002-security.sql` no SQL
+Editor, do mesmo jeito: copie tudo e clique em **Run**. Ela adiciona a
+coluna `archived_at`, os CHECKs, os triggers de validação e troca as
+políticas RLS — sem apagar nenhum quadro nem elemento. Pode rodar de novo
+sem medo: também é idempotente.
+
 > ⚠️ Não use a connection string Postgres que aparece no dashboard: ela
 > veio com a senha como `[YOUR-DATABASE-PASSWORD]`, que é um placeholder e
 > não uma senha real. O app não precisa dela — só da URL e da anon key.
@@ -62,8 +70,8 @@ Pronto: ao recarregar a página, a pílula no canto inferior esquerdo mostra
 
 ## Passo 3 — publicar no GitHub Pages
 
-1. Crie o repositório **`hznqs/vertx-board`** no GitHub (público; pode ser
-   privado também, o Pages funciona nos dois no plano atual).
+1. Crie o repositório **`hznqs/vertx-board`** no GitHub (público — no plano
+   gratuito o Pages só funciona em repositório público).
 2. Suba todos os arquivos desta pasta (`index.html`, `config.js`,
    `supabase-sync.js`, `schema.sql`, `README.md`) na branch `main`, na raiz.
 3. No repositório, vá em **Settings → Pages** → **Build and deployment** →
@@ -99,12 +107,67 @@ Pronto: ao recarregar a página, a pílula no canto inferior esquerdo mostra
 
 ## Segurança — leia isto
 
-As regras do `schema.sql` liberam leitura e escrita para a anon key
-(`using (true)`). Isso significa: **quem tiver o link do quadro consegue
-ler e alterar os quadros**. Como o link só vai para você e o Bruno, é um
-risco aceitável para começar — mas saiba que existe.
+O quadro **não tem login** (foi escolha do Caio): qualquer pessoa com o
+link consegue ler e alterar os quadros, porque a anon key é pública por
+design e as políticas liberam o acesso. Isso não dá pra mudar sem login —
+o que foi feito aqui é **limitar o dano** que alguém (ou um bug) pode
+causar, sem atrapalhar o uso normal do Caio e do Bruno.
 
-Para restringir depois (quando quiser), os caminhos são:
+### O que foi endurecido
+
+| Limite | Onde | Valor |
+| --- | --- | --- |
+| Nome do quadro | CHECK `boards_name_len` | ≤ 120 caracteres |
+| Nome do espaço | CHECK `boards_space_len` | ≤ 40 caracteres |
+| Nota do quadro | CHECK `boards_note_len` | ≤ 5000 caracteres |
+| Zoom do quadro | CHECK `boards_scale_range` | 0.1 a 4 |
+| Posição (pan) | CHECK `boards_pan_range` | ±100000 |
+| Texto / descrição do elemento | trigger `vertx_board_element_validate` | ≤ 5000 caracteres |
+| Título / tag / rótulo | mesmo trigger | ≤ 200 / 40 / 120 |
+| URL de link | mesmo trigger | ≤ 2000, só `http(s)://` ou `mailto:` (nada de `javascript:`) |
+| Imagem no elemento | mesmo trigger | só `data:image/`, ≤ ~2 MB |
+| Tamanho do elemento | mesmo trigger | ≤ 4 MB (jsonb) |
+| Versões do quadro | trigger `vertx_board_validate` | ≤ 200 KB |
+| Tipo de elemento | mesmo trigger | só os 15 tipos válidos do app |
+| Posição / tamanho / fonte | mesmo trigger | x/y ±100000, w/h 0–10000, fonte 8–96 |
+| Quadros por conta | trigger `vertx_boards_cap` | máx. 100 (não arquivados) |
+| Elementos por quadro | trigger `vertx_board_elements_cap` | máx. 2000 |
+| Exclusão de elementos | trigger `vertx_board_elements_mass_delete_guard` | máx. 100 por instrução |
+| Arquivamento de quadros | trigger `vertx_boards_mass_archive_guard` | máx. 5 por instrução |
+
+**Exclusão de quadro virou exclusão suave (soft delete):** excluir um
+quadro não apaga mais nada do banco — o app marca `archived_at` (UPDATE)
+e o quadro some da lista. Os elementos continuam no banco. Para recuperar
+um quadro arquivado, rode no SQL Editor:
+
+```sql
+update public.boards set archived_at = null where id = 'ID-DO-QUADRO';
+```
+
+**No app:** imagens acima de 2 MB são recusadas na hora do envio (e tipos
+que não são imagem também); o quadro trava em 2000 elementos; textos e
+URLs vindos da nuvem passam por validação antes de entrar na tela
+(`sanitizeObject`); o app só usa a anon key — `service_role` não aparece
+em nenhum arquivo do app.
+
+**RLS por operação:** `boards` tem SELECT/INSERT/UPDATE, **sem DELETE** —
+ninguém com a anon key consegue apagar a tabela de quadros nem por
+engano. `board_elements` tem SELECT/INSERT/UPDATE/DELETE (apagar elemento
+é uso normal), limitado a 100 por instrução pelo trigger.
+
+### O que continua aberto (honestidade)
+
+- **Qualquer pessoa com o link ainda pode ler, editar e arquivar
+  quadros.** Não há login, então não existe "só Caio e Bruno" no banco —
+  existe "quem tiver o link". Não compartilhe o link fora da VertX.
+- **Qualquer pessoa com a URL do Supabase + a anon key** (visíveis no
+  `config.js` publicado) pode chamar a API direto, respeitando os mesmos
+  limites acima. Os limites seguram abuso em massa, mas não impedem uma
+  edição individual maliciosa.
+- **Não há autenticação de quem fez o quê:** `updated_by` é só um id
+  aleatório gerado no navegador, não prova de identidade.
+
+Para restringir de verdade (quando quiser), os caminhos são:
 
 1. **Senha do quadro (mais simples):** guardar um `room_key` na tabela
    `boards` e mudar as políticas para só liberar linhas com aquela chave,
@@ -125,7 +188,8 @@ Para restringir depois (quando quiser), os caminhos são:
   desfazer não desfaz o que o outro fez.
 - **Versões do quadro** (recurso do Miro Local) são salvas no banco junto
   com o quadro, mas restaurar uma versão é uma ação local de quem clicou.
-- **Imagens enviadas** para o quadro ficam como `data:image/...` dentro do
-  elemento — funcionam, mas deixam o quadro mais pesado para sincronizar.
+- **Excluir um quadro é exclusão suave:** o quadro some da lista, mas
+  fica arquivado no banco (`archived_at`) e pode ser recuperado pelo SQL
+  Editor (ver "Segurança"). Apagar um elemento continua sendo definitivo.
 - **A primeira carga da nuvem substitui os quadros locais** (se a nuvem
   estiver vazia, os quadros locais são enviados para ela na primeira vez).
