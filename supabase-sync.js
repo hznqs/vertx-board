@@ -236,7 +236,13 @@
     pending.push(sb.from('boards').upsert(boardRows, { onConflict: 'id' }));
     if (b) {
       if (elRows.length) pending.push(sb.from('board_elements').upsert(elRows, { onConflict: 'board_id,element_id' }));
-      if (removed.length) pending.push(sb.from('board_elements').delete().eq('board_id', b.id).in('element_id', removed));
+    // Exclusão em lotes de 50: o banco barra DELETEs de mais de 100 linhas
+    // numa tacada só (proteção contra destruição em massa).
+    if (removed.length) {
+      for (var ci = 0; ci < removed.length; ci += 50) {
+        pending.push(sb.from('board_elements').delete().eq('board_id', b.id).in('element_id', removed.slice(ci, ci + 50)));
+      }
+    }
     }
     Promise.all(pending).then(function (results) {
       var err = null;
@@ -270,8 +276,18 @@
     touchedAfterLoad = {};
     appBoards().forEach(function (bb) { preLoadIds[bb.id] = true; });
     setStatus('Carregando quadros da nuvem…', 'saving');
-    return sb.from('boards').select('*').order('updated_at', { ascending: true })
+    // Quadros arquivados (exclusão suave) não voltam para a lista.
+    // Se a migração 002-security.sql ainda não rodou no projeto, a coluna
+    // archived_at não existe — aí carrega sem o filtro (equivale, pois
+    // nenhum quadro pode estar arquivado sem a coluna).
+    function fetchBoards(withArchivedFilter) {
+      var q = sb.from('boards').select('*');
+      if (withArchivedFilter) q = q.is('archived_at', null);
+      return q.order('updated_at', { ascending: true });
+    }
+    return fetchBoards(true)
       .then(function (res) {
+        if (res.error && /archived_at/i.test(res.error.message || '')) return fetchBoards(false);
         if (res.error) throw res.error;
         return sb.from('board_elements').select('*').order('ord', { ascending: true })
           .then(function (res2) {
@@ -411,7 +427,16 @@
           toast('Novo quadro: ' + (row.name || 'sem nome'));
         }
       } else {
-        if (idx >= 0) {
+        // Exclusão suave remota: a outra pessoa arquivou o quadro.
+        if (row.archived_at && idx >= 0) {
+          var wasActiveA = list[idx].id === appActiveId();
+          list.splice(idx, 1);
+          if (wasActiveA && list.length) {
+            window.activeBoardId = list[0].id;
+            if (window.state) window.state.objects = list[0].objects || [];
+          }
+          toast('Um quadro foi arquivado pela outra pessoa');
+        } else if (idx >= 0) {
           var bb = list[idx];
           bb.name = row.name; bb.space = row.space || bb.space;
           bb.scale = Number(row.scale) || bb.scale; bb.panX = Number(row.pan_x); bb.panY = Number(row.pan_y);
@@ -564,13 +589,15 @@
     wrap('deleteBoard', function (id) {
       scheduleSave();
       if (mode === 'cloud' && sb && id) {
-        // Só apaga na nuvem se o quadro realmente sumiu (2º clique de confirmação).
+        // Exclusão suave: o quadro some da lista, mas não é destruído — vira
+        // "arquivado" (UPDATE) em vez de DELETE. Assim ninguém com o link
+        // apaga quadros de forma definitiva, e dá para recuperar no banco.
+        // Só arquiva na nuvem se o quadro realmente sumiu (2º clique de confirmação).
         var stillThere = appBoards().some(function (bb) { return bb.id === id; });
         if (!stillThere) {
           // O builder do Supabase só dispara a requisição quando a promise
-          // é consumida — sem .then() o DELETE nunca saía daqui.
-          try { sb.from('board_elements').delete().eq('board_id', id).then(function () {}, function () {}); } catch (e) { /* sem delete remoto */ }
-          try { sb.from('boards').delete().eq('id', id).then(function () {}, function () {}); } catch (e) { /* sem delete remoto */ }
+          // é consumida — sem .then() o UPDATE nunca saía daqui.
+          try { sb.from('boards').update({ archived_at: nowIso(), updated_by: clientId }).eq('id', id).then(function () {}, function () {}); } catch (e) { /* sem arquivar remoto */ }
         }
       }
     });

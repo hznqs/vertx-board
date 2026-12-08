@@ -102,8 +102,8 @@
     .miro-pill{height:48px; padding:5px 6px; border-radius:12px;}
     .miro-word{font-size:20px;}
     .brand .vx-chip{display:none;}
-    /* no celular a pílula da direita fica só com o botão azul; o resto está no menu ⋮, na paleta Ctrl+K e na barra esquerda */
-    #presentBtn, #exportBtn, #themeBtn, #onlineCluster, #templatesBtn{display:none;}
+    /* no celular a pílula da direita fica só com o botão azul + quem está online; o resto está no menu ⋮, na paleta Ctrl+K e na barra esquerda */
+    #presentBtn, #exportBtn, #themeBtn, #templatesBtn{display:none;}
     .board-name{flex:1 1 64px; width:auto; min-width:30px; max-width:110px; font-size:13.5px;}
     .top-actions #pngBtn .lbl{display:none;} .top-actions #pngBtn{padding:0 12px;}
   }
@@ -639,6 +639,77 @@
   .cp-opacity{display:flex; align-items:center; gap:10px; margin-top:12px; border-top:1px solid var(--line); padding-top:11px;}
   .cp-opacity span{font-size:13px; font-weight:800; min-width:44px;}
   .cp-opacity input[type="range"]{flex:1; accent-color:var(--vx-purple); min-height:24px;}
+  /* ===== Responsividade: caber na tela inteira, múltiplos dispositivos ===== */
+  html, body{overscroll-behavior:none;}
+  button, [role="button"], a{touch-action:manipulation;}
+  /* Pílula de sincronização: no celular ela ficava por cima da barra "Por onde começamos?" — sobe para cima dela */
+  @media (max-width:900px){
+    #vertxSyncStatus{bottom:calc(128px + var(--bottom-pad)) !important; max-width:calc(100vw - 24px);}
+  }
+  /* Alvos de toque com pelo menos ~40px no celular/tablet */
+  @media (max-width:1024px){
+    .tbtn{height:40px; min-width:40px;}
+    .tbtn.icon-only{width:40px;}
+    .zoombar button{width:40px; height:40px; min-height:40px;}
+    .dock-btn{width:40px; height:40px; min-height:40px;}
+    #fitBtn, #helpBtn{width:40px; height:40px; min-height:40px;}
+    .ctxbar button{height:40px; min-width:40px;}
+    .ctxbar select{height:40px;}
+    .ctxbar .color-btn{height:40px; min-height:40px;}
+    .miro-ai .ai-ic{width:40px; height:40px; min-height:40px;}
+    .miro-ai .ai-send{width:40px; height:40px; min-height:40px;}
+    #boardName{height:40px;}
+    #miroAiInput{height:40px;}
+    .home-nav button{min-height:40px;}
+    .home-side-spaces button{min-height:40px;}
+    #homeChangeName{min-height:40px;}
+  }
+  @media (max-width:760px){
+    .tbtn{height:40px; min-width:40px;}
+    .tbtn.icon-only{width:40px;}
+    .zoombar button{width:40px; height:40px; min-height:40px;}
+    .dock-btn{width:40px; height:40px; min-height:40px;}
+    .ctxbar button{height:40px; min-width:40px;}
+    .ctxbar select{height:40px;}
+    .ctxbar .color-btn{height:40px; min-height:40px;}
+    .home-card .card-acts button{width:40px; height:40px; min-height:40px;}
+    .side-panel header button{width:40px; height:40px; min-height:40px;}
+    .searchbar button{height:40px; min-width:40px;}
+    .searchbar input{width:150px; height:40px;}
+    .timer .presets button{min-height:40px;}
+    .board-tab .tx{width:28px; height:28px; min-height:28px;}
+    .home-pill{min-height:40px;}
+    .home-nav button{min-height:40px;}
+    .home-side-spaces button{min-height:40px;}
+    #homeChangeName{min-height:40px;}
+    .miro-ai .ai-ic{width:40px; height:40px; min-height:40px;}
+    .miro-ai .ai-send{width:40px; height:40px; min-height:40px;}
+    .zoom-menu button{padding:10px; min-height:40px;}
+    .board-menu button{padding:10px; min-height:40px;}
+    .board-menu .space-sel{height:40px;}
+    .home-head h1{font-size:24px;}
+    .home-head .home-sub{font-size:14px;}
+    .left-rail{top:64px;}
+    .color-pop{width:min(252px, calc(100vw - 16px));}
+  }
+  /* Sem hover (toque): as ações do card (favoritar/excluir) têm que aparecer — no toque não existe hover */
+  @media (hover:none){
+    .home-card .card-acts{opacity:1;}
+    .home-card .card-acts button{width:40px; height:40px; min-height:40px;}
+  }
+  /* Telas bem estreitas: dashboard em 1 coluna, painéis sem estourar */
+  @media (max-width:480px){
+    .home-grid{grid-template-columns:1fr;}
+    .home-inner{padding:16px 12px calc(32px + var(--bottom-pad));}
+    .home-main{padding:12px;}
+    .home-head input{flex-basis:100%;}
+    .tpl-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+    .modal{padding:16px;}
+    .present-overlay .p-card{padding:18px;}
+    .present-overlay .p-card h2{font-size:21px;}
+    .timer{width:calc(100vw - 20px); right:10px;}
+    .board-menu{width:min(250px, calc(100vw - 20px));}
+  }
 </style>
 </head>
 <body>
@@ -1223,6 +1294,12 @@ function pushHistory(){
   redoStack = []; syncUndoBtns();
 }
 function restore(json){
+  /* Descarta edição pendente: ao recriar o quadro, o blur do editor de
+     texto destruído pelo renderAll dispararia commitChange() com um
+     _preChange velho — empilhando um snapshot errado e zerando o redo.
+     Sem isto, desfazer logo após criar um post-it (que já abre o editor)
+     quebrava o refazer. Mesmo padrão de switchBoard/deleteBoard. */
+  _preChange = null;
   state.objects = JSON.parse(json); state.selected.clear(); renderAll(); syncUndoBtns();
 }
 function undo(){ if (!histStack.length) return; redoStack.push(snapshot()); restore(histStack.pop()); }
@@ -1423,6 +1500,7 @@ function connDotActivate(source, dir, dropPoint){
     if (under){ createLink(source.id, under.id); return; }
   }
   var already = null;
+  if (boardIsFull(2)) return;
   beginChange();
   var created = makeLinkedClone(source, dir, dropPoint || null);
   state.objects.push(created);
@@ -1441,6 +1519,7 @@ function objectAtPoint(p, excludeId){
   return null;
 }
 function onConnDotPointerDown(e){
+  if (pinch || Object.keys(activePointers).length >= 2) return; /* 2º dedo do pinch não puxa ligação */
   e.stopPropagation(); e.preventDefault();
   var dot = e.currentTarget;
   var dir = dot.dataset.dir;
@@ -1751,8 +1830,19 @@ function effLineColor(color){
   if (contrastRatio(c, canvasHex()) >= 2.4) return c;
   return currentTheme() === "dark" ? "#ece7ff" : "#1b1030";
 }
+var VALID_OBJ_TYPES = ["sticky","text","shape","card","table","doc","kanban","timeline","frame","comment","vote","connector","pen","link","image"];
 function sanitizeObject(o){
-  ["x","y","w","h"].forEach(function(k){ o[k] = Number(o[k]) || 0; });
+  if (VALID_OBJ_TYPES.indexOf(o.type) < 0) o.type = "text";
+  if (typeof o.id === "string") o.id = o.id.slice(0, 64);
+  ["x","y"].forEach(function(k){ o[k] = Math.max(-100000, Math.min(100000, Number(o[k]) || 0)); });
+  ["w","h"].forEach(function(k){ o[k] = Math.max(0, Math.min(10000, Number(o[k]) || 0)); });
+  if (typeof o.text === "string") o.text = o.text.slice(0, 5000);
+  if (typeof o.desc === "string") o.desc = o.desc.slice(0, 5000);
+  if (typeof o.title === "string") o.title = o.title.slice(0, 200);
+  if (typeof o.tag === "string") o.tag = o.tag.slice(0, 40);
+  if (typeof o.label === "string") o.label = o.label.slice(0, 120);
+  if (typeof o.url === "string"){ o.url = o.url.slice(0, 2000); if (o.url && !/^(https?:\/\/|mailto:)/i.test(o.url)) o.url = ""; }
+  if (o.type === "image" && typeof o.src === "string" && o.src.length > 2800000) o.src = "";
   o.fontSize = Math.max(8, Math.min(96, Number(o.fontSize) || 16));
   if (!FONT_MAP[o.fontFamily]) o.fontFamily = defaultFontFamily(o.type);
   if (o.fontColor != null && !isSafeColor(o.fontColor)) o.fontColor = "#050038";
@@ -1917,11 +2007,17 @@ function updateCtxBar(){
   if (grpWrap) grpWrap.style.display = (sel.length > 1 || sel.some(function(s){ return s.group; })) ? "flex" : "none";
   var reactWrap = $("ctxReactWrap");
   if (reactWrap) reactWrap.style.display = (sel.length === 1 && !isConn && !isPen) ? "flex" : "none";
+  if (reactWrap && reactWrap.style.display !== "none"){
+    var mineR = myReactions();
+    document.querySelectorAll("[data-react]").forEach(function(rb){
+      rb.classList.toggle("active-toggle", !!mineR[myReactId(o, rb.dataset.react)]);
+    });
+  }
   var childWrap = $("ctxChildWrap");
   if (childWrap) childWrap.style.display = (sel.length === 1 && ["shape","sticky","text"].indexOf(o.type) >= 0) ? "flex" : "none";
   if (childWrap && childWrap.style.display !== "none"){
     var bsSel = $("ctxBranchStyle"); if (bsSel) bsSel.value = state.branchStyle || "curve";
-    var baBtn = $("ctxBranchAnchor"); if (baBtn) baBtn.classList.toggle("active-toggle", (state.branchAnchor || "fixed") === "fixed");
+    var baBtn = $("ctxBranchAnchor"); if (baBtn){ baBtn.classList.toggle("active-toggle", (state.branchAnchor || "fixed") === "fixed"); baBtn.textContent = (state.branchAnchor || "fixed") === "fixed" ? "Ponto fixo" : "Ponto automático"; }
   }
   var bgLabel = $("ctxBgLabel");
   if (bgLabel) bgLabel.textContent = o.type === "shape" ? "Preenchimento" : isConn ? "Cor da linha" : o.type === "card" ? "Faixa do card" : isPen ? "Cor" : "Fundo";
@@ -2176,16 +2272,46 @@ if (_bendResetBtn) _bendResetBtn.addEventListener("click", function(){
   selectedObjects().forEach(function(o){ if (o.type === "connector") o.bend = 0; });
   commitChange(); renderAll(); toast("Flexão zerada — a curva voltou ao padrão entre os dois pontos");
 });
+function attachedConnectors(id){
+  return state.objects.filter(function(x){ return x.type === "connector" && (x.fromId === id || x.toId === id); });
+}
+function setConnAnchorFixed(o){
+  o.anchorMode = "fixed";
+  var fa = o.fromId ? objById(o.fromId) : null, fb = o.toId ? objById(o.toId) : null;
+  if (fa && fb) freezeConnectorSides(o, fa, fb);
+  else { if (fa) o.fromSide = o.fromSide || sideOfPoint(fa, { x: o.points[0], y: o.points[1] }); if (fb) o.toSide = o.toSide || sideOfPoint(fb, { x: o.points[2], y: o.points[3] }); }
+}
 var _branchStyleSel = $("ctxBranchStyle");
 if (_branchStyleSel) _branchStyleSel.addEventListener("change", function(){
   state.branchStyle = _branchStyleSel.value;
-  toast("Novas ramificações: linha " + (_branchStyleSel.value === "curve" ? "curva flexível" : _branchStyleSel.value === "elbow" ? "em cotovelo" : "reta"));
+  var styleName = _branchStyleSel.value === "curve" ? "curva flexível" : _branchStyleSel.value === "elbow" ? "em cotovelo" : "reta";
+  var sel = selectedObjects();
+  var lines = sel.length === 1 ? attachedConnectors(sel[0].id) : [];
+  if (lines.length){
+    beginChange();
+    lines.forEach(function(o){ o.lineStyle = _branchStyleSel.value; });
+    commitChange(); renderAll();
+    toast("Linha alterada para " + styleName + " — aplicada nas " + lines.length + (lines.length === 1 ? " linha deste elemento" : " linhas deste elemento"));
+  } else {
+    toast("Novas ramificações: linha " + styleName);
+  }
 });
 var _branchAnchorBtn = $("ctxBranchAnchor");
 if (_branchAnchorBtn) _branchAnchorBtn.addEventListener("click", function(){
   state.branchAnchor = state.branchAnchor === "fixed" ? "auto" : "fixed";
-  _branchAnchorBtn.classList.toggle("active-toggle", state.branchAnchor === "fixed");
-  toast(state.branchAnchor === "fixed" ? "Novas ramificações: ponto fixo — a linha só muda de ponto quando você arrastar a ponta" : "Novas ramificações: ponto automático — a linha muda de lado sozinha");
+  var fixed = state.branchAnchor === "fixed";
+  _branchAnchorBtn.classList.toggle("active-toggle", fixed);
+  _branchAnchorBtn.textContent = fixed ? "Ponto fixo" : "Ponto automático";
+  var sel = selectedObjects();
+  var lines = sel.length === 1 ? attachedConnectors(sel[0].id) : [];
+  if (lines.length){
+    beginChange();
+    lines.forEach(function(o){ if (fixed) setConnAnchorFixed(o); else o.anchorMode = "auto"; });
+    commitChange(); renderAll();
+    toast(fixed ? "Ponto fixo: a linha fica presa a esse ponto até você arrastar a ponta" : "Ponto automático: a linha muda de lado sozinha, para o lado mais próximo");
+  } else {
+    toast(fixed ? "Novas ramificações: ponto fixo — a linha só muda de ponto quando você arrastar a ponta" : "Novas ramificações: ponto automático — a linha muda de lado sozinha");
+  }
 });
 function linkTwoSelected(){
   var sel = selectedObjects().filter(function(s){ return ["connector","pen","frame","vote"].indexOf(s.type) < 0; });
@@ -2211,12 +2337,33 @@ function ungroupSelected(){
 }
 var _grpBtn = $("ctxGroup"); if (_grpBtn) _grpBtn.addEventListener("click", groupSelected);
 var _ungrpBtn = $("ctxUngroup"); if (_ungrpBtn) _ungrpBtn.addEventListener("click", ungroupSelected);
+/* Reações: alternar — clicar de novo no mesmo emoji tira o meu like.
+   O total é compartilhado (sincroniza com o outro); "meu like" fica guardado
+   neste navegador (localStorage), por quadro + elemento + emoji. */
+function myReactions(){ try { return JSON.parse(localStorage.getItem("vertxboard.myreactions.v1") || "{}"); } catch (e){ return {}; } }
+function saveMyReactions(m){ try { localStorage.setItem("vertxboard.myreactions.v1", JSON.stringify(m)); } catch (e){} }
+function myReactId(o, emoji){
+  var bid = "board";
+  try { if (typeof currentBoard === "function" && currentBoard()) bid = currentBoard().id; else if (typeof activeBoardId !== "undefined" && activeBoardId) bid = activeBoardId; } catch (e){}
+  return bid + "|" + o.id + "|" + emoji;
+}
 document.querySelectorAll("[data-react]").forEach(function(b){
   b.addEventListener("click", function(){
     var sel = selectedObjects(); if (sel.length !== 1) return;
-    var o = sel[0]; beginChange();
+    var o = sel[0]; if (o.type === "connector" || o.type === "pen") return;
+    var emoji = b.dataset.react;
+    var mine = myReactions(); var key = myReactId(o, emoji);
+    beginChange();
     o.reactions = o.reactions || {};
-    o.reactions[b.dataset.react] = (o.reactions[b.dataset.react] || 0) + 1;
+    if (mine[key]){
+      o.reactions[emoji] = Math.max(0, (o.reactions[emoji] || 0) - 1);
+      if (!o.reactions[emoji]) delete o.reactions[emoji];
+      if (!Object.keys(o.reactions).length) o.reactions = null;
+      delete mine[key]; saveMyReactions(mine);
+    } else {
+      o.reactions[emoji] = (o.reactions[emoji] || 0) + 1;
+      mine[key] = 1; saveMyReactions(mine);
+    }
     commitChange(); renderAll();
   });
 });
@@ -2225,6 +2372,7 @@ if (_childBtn) _childBtn.addEventListener("click", function(){
   var sel = selectedObjects(); if (sel.length !== 1 || !canEdit()) return;
   var parent = sel[0];
   var siblings = state.objects.filter(function(x){ return x.type === "connector" && x.fromId === parent.id; }).length;
+  if (boardIsFull(2)) return;
   var bStyle = state.branchStyle || "curve";
   var bFixed = (state.branchAnchor || "fixed") === "fixed";
   beginChange();
@@ -2257,6 +2405,7 @@ function deleteSelected(){
 function duplicateSelected(){
   if (!canEdit()){ toast("Papel atual não edita — mude em ⋮ → Acesso e papéis"); return; }
   var sel = selectedObjects(); if (!sel.length) return;
+  if (boardIsFull(sel.length)) return;
   beginChange();
   var news = [];
   sel.forEach(function(o){
@@ -2337,6 +2486,9 @@ document.querySelectorAll("[data-linestyle]").forEach(function(b){
 $("uploadBtn").addEventListener("click", function(){ $("imageFile").click(); });
 $("imageFile").addEventListener("change", function(){
   var f = this.files[0]; if (!f) return;
+  if (f.size > 2 * 1024 * 1024){ toast("Imagem muito grande — máximo 2 MB. Comprima a imagem e tente de novo."); this.value = ""; return; }
+  if (f.type && f.type.indexOf("image/") !== 0){ toast("Só arquivos de imagem são aceitos."); this.value = ""; return; }
+  if (boardIsFull(1)){ this.value = ""; return; }
   var rd = new FileReader();
   rd.onload = function(){
     var c = viewportCenter();
@@ -2354,6 +2506,71 @@ function viewportCenter(){
 
 /* ================= Pointer interactions ================= */
 var drag = null;
+/* Limite de segurança: no máximo 2000 elementos por quadro (o banco também barra acima disso) */
+var MAX_ELEMENTS = 2000;
+function boardIsFull(extra){
+  if (state.objects.length + (extra || 0) > MAX_ELEMENTS){
+    toast("Quadro cheio — limite de " + MAX_ELEMENTS + " elementos. Exclua algo ou crie outro quadro.");
+    return true;
+  }
+  return false;
+}
+
+/* ===== Toque: 1 dedo move o quadro, 2 dedos dão pinch-zoom =====
+   O navegador não faz pinch sozinho aqui (touch-action:none no canvas),
+   então o gesto é calculado na mão: dois ponteiros ativos = pinch.
+   Só começa quando nenhum arrasto de objeto/criação está em curso. */
+var pinch = null;
+var activePointers = {};
+function trackPointerDown(e){
+  if (e.pointerType !== "touch") return;
+  if (!e.target.closest || !e.target.closest("#viewport")) return;
+  if (e.target.closest("input,textarea,select,button,.toolbar,.ctxbar,.flyout,.side-panel,.board-menu,.modal,.overlay,.searchbar,.zoombar,.dock-left,.timer,.frames-panel,.topbar,.miro-ai,.home-overlay,.present-overlay,.toast,.color-pop,.palette-overlay")) return;
+  activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ids = Object.keys(activePointers);
+  if (ids.length === 2 && !pinch){
+    if (drag && drag.mode !== "pan" && drag.mode !== "marquee"){ delete activePointers[e.pointerId]; return; }
+    if (drag && drag.mode === "marquee") marquee.style.display = "none";
+    if (drag){ drag = null; viewport.classList.remove("panning"); }
+    var a = activePointers[ids[0]], b = activePointers[ids[1]];
+    var d0 = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d0 < 5){ delete activePointers[e.pointerId]; return; }
+    pinch = { startDist: d0, startScale: state.scale, midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+  }
+}
+function trackPointerMove(e){
+  if (!activePointers[e.pointerId]) return;
+  activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (!pinch) return;
+  var ids = Object.keys(activePointers); if (ids.length < 2) return;
+  var a = activePointers[ids[0]], b = activePointers[ids[1]];
+  var d = Math.hypot(b.x - a.x, b.y - a.y);
+  if (d < 5 || pinch.startDist < 5) return;
+  var midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+  var newScale = Math.max(0.1, Math.min(4, pinch.startScale * d / pinch.startDist));
+  zoomAt(midX, midY, newScale);
+  state.panX += (midX - pinch.midX); state.panY += (midY - pinch.midY);
+  pinch.midX = midX; pinch.midY = midY;
+  applyTransform();
+}
+function trackPointerEnd(e){
+  if (activePointers[e.pointerId]) delete activePointers[e.pointerId];
+  if (pinch && Object.keys(activePointers).length < 2) pinch = null;
+}
+window.addEventListener("pointerdown", trackPointerDown, true);
+window.addEventListener("pointermove", trackPointerMove, true);
+window.addEventListener("pointerup", trackPointerEnd, true);
+window.addEventListener("pointercancel", function(e){
+  trackPointerEnd(e);
+  /* Toque interrompido (gesto do sistema, ligação etc.): não deixar arrasto preso */
+  if (drag){
+    if (drag.mode === "marquee") marquee.style.display = "none";
+    if (drag.mode === "connector" || drag.mode === "pen" || drag.mode === "conn-pull" || drag.mode === "conn-end" || drag.mode === "conn-bend") tempGroup.innerHTML = "";
+    if (_preChange){ try { restore(_preChange); } catch (err){} _preChange = null; }
+    else if (drag.mode === "create" && drag.obj){ state.objects = state.objects.filter(function(x){ return x !== drag.obj; }); renderAll(); }
+    drag = null; viewport.classList.remove("panning");
+  }
+}, true);
 
 /* ===== Pontas e flexão da linha selecionada (arrastar para mudar o ponto fixo) ===== */
 function makeDragPreview(){
@@ -2415,6 +2632,7 @@ function onLinePointerDown(e){
   selectOnly(id);
 }
 function onObjectPointerDown(e){
+  if (pinch || Object.keys(activePointers).length >= 2) return; /* 2º dedo do pinch não arrasta objeto */
   var el = e.currentTarget, id = el.dataset.id;
   var o = state.objects.find(function(x){ return x.id === id; });
   if (!o) return;
@@ -2471,14 +2689,24 @@ function onObjectDblClick(e){
 
 viewport.addEventListener("pointerdown", function(e){
   if (e.target.closest(".obj") || e.target.closest(".toolbar") || e.target.closest(".ctxbar")) return;
+  if (pinch || Object.keys(activePointers).length >= 2) return; /* 2º dedo do pinch: não começa outro arrasto */
   var p = toWorld(e.clientX, e.clientY);
   var tool = (state.spaceDown || e.button === 1) ? "hand" : state.tool;
   viewport.setPointerCapture(e.pointerId);
+  /* Limite de segurança: ferramentas que criam elemento não criam acima do teto */
+  var _creates = { sticky: 1, text: 1, comment: 1, shape: 1, frame: 1, table: 1, card: 1, vote: 1, doc: 1, kanban: 1, timeline: 1, connector: 1, pen: 1 };
+  if (_creates[tool] && boardIsFull(0)) return;
   if (tool === "hand"){
     drag = { mode: "pan", sx: e.clientX, sy: e.clientY, panX: state.panX, panY: state.panY };
     viewport.classList.add("panning"); return;
   }
   if (tool === "select"){
+    if (e.pointerType === "touch"){
+      /* No toque, 1 dedo move o quadro (como no Miro mobile) — laço de seleção é só com mouse */
+      if (!e.shiftKey) selectOnly(null);
+      drag = { mode: "pan", sx: e.clientX, sy: e.clientY, panX: state.panX, panY: state.panY };
+      viewport.classList.add("panning"); return;
+    }
     if (!e.shiftKey) selectOnly(null);
     var r = viewport.getBoundingClientRect();
     drag = { mode: "marquee", sx: e.clientX - r.left, sy: e.clientY - r.top, additive: e.shiftKey };
@@ -2578,6 +2806,7 @@ viewport.addEventListener("pointerdown", function(e){
 });
 
 viewport.addEventListener("pointermove", function(e){
+  if (pinch) return; /* durante o pinch, o zoom é calculado pelo rastreador de toque */
   if (!drag && state.linkFrom && state.tool === "connector"){
     var src = objById(state.linkFrom);
     if (src){
@@ -2932,6 +3161,7 @@ $("importFile").addEventListener("change", function(){
       var objs = Array.isArray(data) ? data : data.objects;
       if (!Array.isArray(objs)) throw new Error("formato");
       objs = objs.filter(function(o){ return o && typeof o === "object" && typeof o.type === "string"; }).map(sanitizeObject);
+      if (objs.length > MAX_ELEMENTS){ toast("Arquivo com elementos demais — máximo de " + MAX_ELEMENTS + " por quadro."); return; }
       var nb = createBoard(data.name || "Quadro importado", objs);
       switchBoard(nb.id);
       fitAll(); toast("Quadro importado como um novo quadro");
@@ -3121,6 +3351,7 @@ function T(type, x, y, w, h, extra){ var o = makeObject(type, x, y, w, h, extra 
 var tplCascade = 0;
 function insertTemplate(kind){
   if (!canEdit()){ toast("Papel atual não cria templates — mude em ⋮ → Acesso e papéis"); return; }
+  if (state.objects.length > MAX_ELEMENTS - 40){ toast("Quadro quase cheio — exclua algo antes de inserir o template."); return; }
   beginChange();
   var c = viewportCenter();
   /* cascade: cada template novo entra deslocado, nunca exatamente em cima do anterior */
@@ -3389,6 +3620,7 @@ window.addEventListener("keydown", function(e){
     if (state.linkFrom){ cancelLink(); return; }
     selectOnly(null); flyout.classList.remove("open");
     document.querySelectorAll(".overlay.open").forEach(function(o){ o.classList.remove("open"); });
+    closePalette(); /* a paleta é .palette-overlay, não .overlay — sem isto o Esc não a fechava quando o foco não estava no input */
     setTool("select"); return;
   }
   if (e.key.indexOf("Arrow") === 0){
